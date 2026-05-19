@@ -3,17 +3,16 @@ pyrolysis-agp = "8.13.0"
 pyrolysis-kotlin = "2.2.21"
 pyrolysis-compose-bom = "2026.01.00"
 pyrolysis-navigation = "2.9.6"
+compose-multiplatform = "1.6.11" # 新增：Compose Multiplatform 版本
 
 # 功能库
 desugar = "2.0.3"
 material = "1.9.0"
 okhttp = "5.3.2"
-photoview = "2.3.0"
 coil = "3.3.0"
 coroutines = "1.10.2"
 imagepicker = "2.1"
 ijkplayer = "0.0.2"
-palette = "1.0.0"
 fragment = "1.8.5"
 pyrolysis-room = "2.7.2"
 datastore = "1.1.7"
@@ -47,9 +46,14 @@ html-converter = "1.1.0"
 android-desugar = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar" }
 google-material = { module = "com.google.android.material:material", version.ref = "material" }
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
-photoview = { module = "com.github.chrisbanes:PhotoView", version.ref = "photoview" }
 work-runtime = { module = "androidx.work:work-runtime", version.ref = "work" }
 biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
+
+# Compose Multiplatform (新增)
+compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
+compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
+compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-multiplatform" }
+compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-multiplatform" }
 
 # Compose
 compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "pyrolysis-compose-bom" }
@@ -70,6 +74,7 @@ libsu-core = { module = "com.github.topjohnwu.libsu:core", version.ref = "libsu"
 # 图片与异步
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 coil-network-ktor = { module = "io.coil-kt.coil3:coil-network-ktor3", version.ref = "coil" }
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" } # 新增
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 imagepicker = { module = "com.github.dhaval2404:imagepicker", version.ref = "imagepicker" }
 
@@ -83,7 +88,6 @@ simple-storage = { module = "com.anggrayudi:storage", version.ref = "simple-stor
 
 # 媒体与 UI
 ijkplayer = { module = "com.sdtv.haikan:ijkplayer", version.ref = "ijkplayer" }
-androidx-palette = { module = "androidx.palette:palette-ktx", version.ref = "palette" }
 markdown = { module = "org.jetbrains:markdown", version.ref = "markdown" }
 
 # 包含 FragmentManager 和核心逻辑
@@ -115,6 +119,7 @@ compose-adaptive-navigation = { module = "androidx.compose.material3.adaptive:ad
 # 网络与序列化
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "pyrolysis-ktor" }
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "pyrolysis-ktor" }
+ktor-client-js = { module = "io.ktor:ktor-client-js", version.ref = "pyrolysis-ktor" } # 新增 JS 引擎
 ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "pyrolysis-ktor" }
 ktor-serialization-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "pyrolysis-ktor" }
 ktor-io = { module = "io.ktor:ktor-io", version.ref = "pyrolysis-ktor" }
@@ -135,6 +140,8 @@ compose-html-converter = { module = "be.digitalia.compose.htmlconverter:htmlconv
 android-application = { id = "com.android.application", version.ref = "pyrolysis-agp" }
 android-library = { id = "com.android.library", version.ref = "pyrolysis-agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "pyrolysis-kotlin" }
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "pyrolysis-kotlin" } # 新增
+compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "compose-multiplatform" } # 新增
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "pyrolysis-kotlin" }
 ksp = { id = "com.google.devtools.ksp", version = "2.2.21-2.0.5" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "pyrolysis-kotlin" }
