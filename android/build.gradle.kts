@@ -2,13 +2,13 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
+    id("kotlin-parcelize")
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.protobuf)
+    alias(libs.plugins.androidx.room3)    
+//    alias(libs.plugins.protobuf)
     alias(libs.plugins.shizuku.refine)
-    id("kotlin-parcelize")
 }
 
 android {
@@ -19,17 +19,27 @@ android {
     }
 
     namespace = "me.voltual.pyrolysis"
-    compileSdk = 36
+    compileSdk = 37
+
+    // AGP 9.0 新的基础包名设置方式
+    base {
+        archivesName.set("Pyrolysis")
+    }
 
     defaultConfig {
         applicationId = "me.voltual.pyrolysis"
         minSdk = 24
-        targetSdk = 36
-        versionCode = 511
-        versionName = "22.1"
+        targetSdk = 37
+        versionCode = 666
+        versionName = "23.0"
         multiDexEnabled = true
         buildConfigField("String", "LICENSE", "\"GPLv3\"")
-        resourceConfigurations += listOf("zh")
+        // 此处删除了 resourceConfigurations
+    }
+
+    // AGP 9.0 替代 resourceConfigurations 的新写法
+    androidResources {
+        localeFilters += "zh"
     }
 
     signingConfigs {
@@ -47,17 +57,6 @@ android {
             reset()
             include("armeabi-v7a", "arm64-v8a")
             isUniversalApk = false
-        }
-    }
-
-    // 注意：在 AGP 8.0+ 中建议使用更现代的方式处理输出文件名
-    // 但保留你的逻辑并修正类型转换
-    applicationVariants.all {
-        val variant = this
-        variant.outputs.all {
-            val output = this as com.android.build.gradle.internal.api.ApkVariantOutputImpl
-            val abi = output.getFilter(com.android.build.OutputFile.ABI) ?: "universal"
-            output.outputFileName = "Pyrolysis${variant.versionName}-$abi-${variant.buildType.name}.apk"
         }
     }
 
@@ -106,50 +105,55 @@ android {
     }
 }
 
+// 移除了之前报错的 androidComponents 重命名块，因为 AGP 9 不再支持该属性
+
 dependencies {
     // 基础
     coreLibraryDesugaring(libs.android.desugar)
     implementation(libs.google.material)
     implementation(libs.okhttp)
-//    implementation(libs.photoview)
-//    implementation(project(":shared"))
     implementation(libs.fragment)
     implementation(libs.biometric)
     implementation(libs.simple.storage)
+    
+                    implementation(libs.room3.runtime)
+                implementation(libs.sqlite.bundled)
+    
     // Compose
     implementation(platform(libs.compose.bom))
+    implementation(libs.compose.components.resources)    
     implementation(libs.androidx.ui)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.icons.extended)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
-//    implementation(libs.androidx.navigation.compose)Nav2再见！
     implementation(libs.compose.navigation3)
-    implementation("androidx.lifecycle:lifecycle-viewmodel-navigation3:2.10.0") // 请根据版本调整
-        implementation(libs.zxing.core)
+    implementation("androidx.lifecycle:lifecycle-viewmodel-navigation3:2.10.0")
+    implementation(libs.zxing.core)
     implementation(libs.compose.navigation3.ui)
     implementation(libs.compose.adaptive)
     implementation(libs.compose.adaptive.layout)
     implementation(libs.compose.adaptive.navigation)
 
-
     // 图片与异步
     implementation(libs.coil.compose)
     implementation(libs.coil.network.ktor)
     implementation(libs.kotlinx.coroutines.android)
-    implementation(libs.imagepicker)
+    
+    // FileKit
+    implementation(libs.filekit.core)
+    implementation(libs.filekit.dialogs)
+    implementation(libs.filekit.dialogs.compose)    
 
     // 播放器与 UI
     implementation(libs.ijkplayer)
     implementation(project(":DanmakuFlameMaster"))
-//    implementation(libs.androidx.palette)
+    implementation(project(":ApkParser"))
+    implementation(project(":shared"))
     implementation(libs.markdown)
 
     // 存储
-    implementation(libs.room.runtime)
-    implementation(libs.room.ktx)
-    ksp(libs.room.compiler)
     implementation(libs.datastore.preferences)
     implementation(libs.vico.compose)
     implementation(libs.vico.compose.m3)
@@ -171,6 +175,7 @@ dependencies {
     implementation(libs.koin.workmanager)
     implementation(libs.koin.startup)
     ksp(libs.koin.ksp.compiler)
+    ksp(libs.room3.compiler)
 
     // Ktor 与 序列化
     implementation(libs.ktor.client.core)
@@ -181,11 +186,7 @@ dependencies {
     implementation(libs.ktor.io)
     implementation(libs.ktor.client.logging)
     implementation(libs.kotlinx.serialization.json)
-    implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.6.1") // 建议使用最新版本
 
-    // 安全与数据
-    implementation(libs.tink.android)
-    implementation(libs.protobuf.kotlin)
 
     // --- Neo Store 移植依赖 ---
     implementation(libs.kotlinx.datetime)
@@ -193,7 +194,7 @@ dependencies {
     implementation(libs.compose.html.converter)
 }
 
-protobuf {
+/*protobuf {
     protoc {
         artifact = libs.protoc.artifact.get().toString()
     }
@@ -202,17 +203,18 @@ protobuf {
             task.builtins {
                 create("java")
                 create("kotlin")
-                //孩子们，不要说我没有警告你，本项目owner实战经验发现用lite版本会被r8混淆导致发行版ggԾ‸ Ծ 
             }
         }
     }
-}
+}*/
 
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
-        
-        // 开启显式备用字段特性
         freeCompilerArgs.add("-XXLanguage:+ExplicitBackingFields")
     }
+}
+
+room3 {
+    schemaDirectory("$projectDir/schemas")
 }

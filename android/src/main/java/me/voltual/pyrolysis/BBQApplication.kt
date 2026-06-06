@@ -10,8 +10,12 @@ import androidx.appcompat.app.AppCompatActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import me.voltual.pyrolysis.di.*
 import me.voltual.pyrolysis.core.database.*
-import me.voltual.pyrolysis.core.ui.theme.ThemeColorStore
+import me.voltual.pyrolysis.*
+import me.voltual.pyrolysis.core.ui.theme.ThemeColorDataStore
 import me.voltual.pyrolysis.core.ui.theme.ThemeManager
 import me.voltual.pyrolysis.data.content.Preferences
 import me.voltual.pyrolysis.feature.store.repository.privacyModule
@@ -24,32 +28,27 @@ import org.koin.androix.startup.KoinStartup
 import org.koin.core.annotation.KoinApplication
 import me.voltual.pyrolysis.manager.installer.*
 import org.koin.dsl.koinConfiguration
-import org.koin.java.KoinJavaComponent.inject
 import java.lang.ref.WeakReference
 
-/**
- * Copyright (C) 2025 Voltual
- * GNU General Public License v3.0 or later.
- */
 @KoinApplication
 class BBQApplication : Application(), KoinStartup {
     val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     val wm: WorkerManager by inject()
     val db: FdroidDatabase by inject()
+    val installer: AppInstaller by inject() 
+    
+    val themeStore: ThemeColorDataStore by inject() 
 
-    // 数据库单例
     lateinit var database: AppDatabase
         private set
 
-    // 用于适配 InstallWorker 的 Activity 引用
     private var activityRef: WeakReference<AppCompatActivity> = WeakReference(null)
 
     override fun onCreate() {
         super.onCreate()
         instance = this
 
-        // 核心：自动追踪当前活跃的 Activity，解决 InstallWorker 的引用需求
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityResumed(activity: Activity) {
                 if (activity is AppCompatActivity) {
@@ -68,25 +67,26 @@ class BBQApplication : Application(), KoinStartup {
             override fun onActivityDestroyed(activity: Activity) {}
         })
 
-        // 其他初始化
-        //优先初始化存储，因为它被其他初始化依赖
         Preferences.init(this)
-        wm.prune()
-        AuthManager.initialize(this)        
-        database = AppDatabase.getDatabase(this)
-        ThemeManager.initialize(this)
-        ThemeManager.customColorSet = ThemeColorStore.loadColors(this)
+        wm.prune()           
+        
+        runBlocking {
+            ThemeManager.updateCustomColors(themeStore.colorsFlow.first())
+        }
     }
-
+    
+	@Suppress("DSL_MARKER_APPLIED_TO_WRONG_TARGET")
     override fun onKoinStartup() = koinConfiguration {
         androidContext(this@BBQApplication)
         modules(
+                androidAppModule,  
             downloadClientModule,
             workmanagerModule,
             databaseModule,
             privacyModule,
             installerModule,
-            appModule,
+            commonModule,      // KMP 共享的通用模块
+        platformModule,    // KMP 共享的 Android 平台实现
         )
     }
 
@@ -94,15 +94,15 @@ class BBQApplication : Application(), KoinStartup {
         lateinit var instance: BBQApplication
             private set
 
-        // 适配 InstallWorker 调用 BBQApplication.mainActivity
         var mainActivity: AppCompatActivity?
-            get() = instance.activityRef.get()
-            set(_) {} // 禁止手动设置，由 Lifecycle 自动维护
-        //暴露给全局类作用域
+            get() = if (::instance.isInitialized) instance.activityRef.get() else null
+            set(_) {} 
+
         val wm: WorkerManager get() = instance.wm
         val db: FdroidDatabase get() = instance.db
         val context: Context get() = instance
+        val installer: AppInstaller get() = instance.installer 
+        
         val latestSyncs: MutableMap<Long, Long> = mutableMapOf()
-        val installer: AppInstaller by inject(AppInstaller::class.java)
     }
 }

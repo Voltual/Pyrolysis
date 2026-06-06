@@ -17,6 +17,7 @@ import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import me.voltual.pyrolysis.ARG_PACKAGE_NAME
+import me.voltual.pyrolysis.core.database.entity.ProductIconDetails
 import me.voltual.pyrolysis.MainActivity
 import me.voltual.pyrolysis.BBQApplication
 import me.voltual.pyrolysis.RELEASE_STATE_INSTALLED
@@ -85,6 +86,55 @@ class AppPageVM(
     privacyRepo: PrivacyRepository,
     reposRepo: RepositoriesRepository,
 ) : ViewModel() {
+    
+    val sortFilterState: StateFlow<SortFilterState> = combine(
+        reposRepo.getAllEnabled(),
+        combine(
+            productsRepo.getAllCategories(),
+            productsRepo.getAllCategoryDetails(),
+        ) { cats, catDetails ->
+            cats.map { cat ->
+                catDetails.find { it.name == cat }
+                    ?: CategoryDetails(cat, cat)
+            }
+        }.distinctUntilChanged(),
+        reposRepo.getRepoAntiFeaturePairs().distinctUntilChanged(),
+        productsRepo.getAllLicensesDistinct().distinctUntilChanged(),
+    ) { enabledRepos, categories, antifeaturePairs, licenses ->
+        SortFilterState(
+            enabledRepos = enabledRepos,
+            categories = categories,
+            antifeaturePairs = antifeaturePairs,
+            licenses = licenses,
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.Lazily,
+        initialValue = SortFilterState(),
+    )
+    
+        data class DataState(
+        val reposMap: Map<Long, Repository> = emptyMap(),
+        val favorites: List<String> = emptyList(),
+        val iconDetails: Map<String, ProductIconDetails> = emptyMap(),
+    )
+    
+    val dataState: StateFlow<DataState> = combine(
+        reposRepo.getAllMap(),
+        extrasRepo.getAllFavorites().distinctUntilChanged(),
+        productsRepo.getIconDetailsMap().distinctUntilChanged(),
+    ) { reposMap, favorites, iconDetails ->
+        DataState(
+            reposMap = reposMap,
+            favorites = favorites,
+            iconDetails = iconDetails,
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.Lazily,
+        initialValue = DataState(),
+    )
+        
     private val packageName = MutableStateFlow("")
 
     private val products = packageName
@@ -740,4 +790,15 @@ data class ExtraAppState(
     val mainAction: ActionState = ActionState.Bookmark,
     val subActions: Set<ActionState> = emptySet(),
     val extras: Extras? = null,
+)
+
+
+/**
+ * UI 层的过滤状态模型
+ */
+data class SortFilterState(
+    val enabledRepos: List<Repository> = emptyList(),
+    val categories: List<CategoryDetails> = emptyList(),
+    val antifeaturePairs: List<Pair<String, String>> = emptyList(),
+    val licenses: List<String> = emptyList()
 )

@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import org.koin.android.ext.android.inject
 import me.voltual.pyrolysis.core.ui.theme.BBQTheme
 import me.voltual.pyrolysis.core.ui.theme.BBQCard
 import me.voltual.pyrolysis.core.ui.theme.ThemeManager
@@ -37,9 +38,9 @@ import android.content.ClipboardManager
 import android.content.ClipData
 import androidx.compose.ui.res.stringResource
 import me.voltual.pyrolysis.R
+import me.voltual.pyrolysis.core.database.LogDao
 
 class CrashLogActivity : ComponentActivity() {
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -53,9 +54,10 @@ class CrashLogActivity : ComponentActivity() {
             val scope = rememberCoroutineScope() // 创建 CoroutineScope
 
             LaunchedEffect(Unit) {
+            val logDao: LogDao by inject()
                 if (initialCrashReport == null) { // 如果没有传递参数，才从数据库加载
                     CoroutineScope(Dispatchers.IO).launch {
-                        val logEntry = BBQApplication.instance.database.logDao().getAllLogs().first()
+                        val logEntry = logDao.getAllLogs().first()
                             .firstOrNull { it.type == "CRASH" }
                         val crashReport = logEntry?.responseBody ?: "No crash report available."
                         crashReportState.value = crashReport
@@ -63,7 +65,7 @@ class CrashLogActivity : ComponentActivity() {
                 }
             }
 
-            BBQTheme(appDarkTheme = ThemeManager.isAppDarkTheme) {
+            BBQTheme() {
                 Scaffold( 
                     snackbarHost = { BBQSnackbarHost(snackbarHostState) }, 
                     modifier = Modifier.fillMaxSize(),

@@ -2,6 +2,7 @@
 项目是“小趣空间”
 http://app.xiaoqu.online/
 的第三方客户端
+支持安卓与wasmjs平台
 但鸣谢是应该的
 ## 🙏 特别鸣谢
 
@@ -18,6 +19,9 @@ http://app.xiaoqu.online/
 -在一部分版本中的下载服务也借用了Droid-ify的代码
 -但自19.0之后将下载任务全权交给1DM
 -本项目在20.0时大规模合并同属GPLv3项目的Neo Store的代码用于实现F-Droid相关功能。
+-23.0之后移除了使用1dm下载改回直接跳转url
+-arsc模块代码基于https://github.com/rushiiMachine/arsc
+-SomeAXML模块代码基于https://github.com/duangsuse-valid-projects/SomeAXML
 本项目的上游是:    
 哔哩终端（GPLv3）:https://gitee.com/RobinNotBad/BiliClient
 RikkaHub（AGPLv3）:https://github.com/rikkahub/rikkahub/

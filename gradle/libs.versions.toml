@@ -1,21 +1,23 @@
 [versions]
-pyrolysis-agp = "8.13.0"
-pyrolysis-kotlin = "2.2.21"
-pyrolysis-compose-bom = "2026.01.00"
-pyrolysis-navigation = "2.9.6"
-compose-multiplatform = "1.6.11" # 新增：Compose Multiplatform 版本
+pyrolysis-agp = "9.2.0"
+kotlin = "2.3.21"
+pyrolysis-compose-bom = "2026.05.00"
+compose-multiplatform = "1.12.0-alpha01"
 
 # 功能库
 desugar = "2.0.3"
 material = "1.9.0"
 okhttp = "5.3.2"
-coil = "3.3.0"
+coil = "3.4.0"
 coroutines = "1.10.2"
-imagepicker = "2.1"
+filekit = "0.14.1"
 ijkplayer = "0.0.2"
 fragment = "1.8.5"
 pyrolysis-room = "2.7.2"
-datastore = "1.1.7"
+datastore = "1.3.0-alpha09"
+pyrolysis-room3 = "3.0.0-alpha05"
+multiplatform-nav3-ui = "1.0.0-alpha05"
+androidx-sqlite = "2.7.0-alpha05"
 biometric = "1.2.0-alpha05"
 koin = "4.1.1"
 koin-annotations = "2.3.1"
@@ -23,23 +25,32 @@ pyrolysis-ktor = "3.3.3"
 pyrolysis-serialization = "1.9.0"
 libsu = "6.0.0"
 navigation3 = "1.0.0"
+compose-multiplatform-navigation3-browser = "0.2.0"
 shizuku = "13.1.5"
+compose-adaptive = "1.3.0-beta02" 
 shizuku-hidden = "4.4.0"
 shizuku-refine = "4.4.0"    
 tink = "1.20.0"
+#lifecycle = "2.10.0"
 protobuf = "4.32.1"
 vico = "2.3.6"
+compose-multiplatform-adaptive = "1.3.0-alpha02"
+compose-multiplatform-lifecycle = "2.11.0-beta01"
 zxing = "3.5.4"
 simple-storage = "2.2.0"
 work = "2.11.0"
 # 插件版本
-protobuf-plugin = "0.9.5"
+protobuf-plugin = "0.10.0"
 markdown = "0.7.3"
 
 # --- Neo Store 兼容层 ---
 kotlinx-datetime = "0.7.1"
 kotlinx-collections = "0.4.0"
 html-converter = "1.1.0"
+kotlinx-io = "0.9.0" 
+
+# --- 加密核心库 ---
+cryptography = "0.6.0"
 
 [libraries]
 # 基础
@@ -49,23 +60,41 @@ okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
 work-runtime = { module = "androidx.work:work-runtime", version.ref = "work" }
 biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
 
-# Compose Multiplatform (新增)
+room3-runtime = { group = "androidx.room3", name = "room3-runtime", version.ref = "pyrolysis-room3" }
+room3-compiler = { group = "androidx.room3", name = "room3-compiler", version.ref = "pyrolysis-room3" }
+room3-paging = { group = "androidx.room3", name = "room3-paging", version.ref = "pyrolysis-room3" }
+# SQLite 驱动
+sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "androidx-sqlite" }
+sqlite = { module = "androidx.sqlite:sqlite", version.ref = "androidx-sqlite" }
+sqlite-web = { module = "androidx.sqlite:sqlite-web", version.ref = "androidx-sqlite" }
+
+# Compose Multiplatform
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
 compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-multiplatform" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-multiplatform" }
+components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-multiplatform"}
+material-icons-extended = { module = "org.jetbrains.compose.material:material-icons-extended", version = "1.7.3" }
+material-icons-core = { module = "org.jetbrains.compose.material:material-icons-core", version = "1.7.3" }
+jetbrains-navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "multiplatform-nav3-ui" }
+
+jetbrains-material3-adaptiveNavigation3 = { module = "org.jetbrains.compose.material3.adaptive:adaptive-navigation3", version.ref = "compose-multiplatform-adaptive" }
+jetbrains-lifecycle-viewmodelNavigation3 = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "compose-multiplatform-lifecycle" }
+
+navigation3-browser = { module = "com.github.terrakok:navigation3-browser", version.ref = "compose-multiplatform-navigation3-browser" }
 
 # Compose
 compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "pyrolysis-compose-bom" }
+compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-multiplatform" }
 androidx-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-ui-graphics = { group = "androidx.compose.ui", name = "ui-graphics" }
 androidx-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
 androidx-material3 = { group = "androidx.compose.material3", name = "material3" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose" }
 androidx-icons-extended = { group = "androidx.compose.material", name = "material-icons-extended" }
-androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose" }
-androidx-lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose" }
-androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "pyrolysis-navigation" }
+androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "compose-multiplatform-lifecycle" }
+androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "compose-multiplatform-lifecycle" }
+androidx-lifecycle-viewmodel-navigation3 = { module = "androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "compose-multiplatform-lifecycle" }
 compose-navigation3 = { module = "androidx.navigation3:navigation3-runtime", version.ref = "navigation3" }
 compose-navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
 
@@ -74,15 +103,18 @@ libsu-core = { module = "com.github.topjohnwu.libsu:core", version.ref = "libsu"
 # 图片与异步
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 coil-network-ktor = { module = "io.coil-kt.coil3:coil-network-ktor3", version.ref = "coil" }
-kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" } # 新增
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
-imagepicker = { module = "com.github.dhaval2404:imagepicker", version.ref = "imagepicker" }
+
+# FileKit
+filekit-core = { module = "io.github.vinceglb:filekit-core", version.ref = "filekit" }
+filekit-dialogs = { module = "io.github.vinceglb:filekit-dialogs", version.ref = "filekit" }
+filekit-dialogs-compose = { module = "io.github.vinceglb:filekit-dialogs-compose", version.ref = "filekit" }
 
 shizuku-api = { group = "dev.rikka.shizuku", name = "api", version.ref = "shizuku" }
 shizuku-provider = { group = "dev.rikka.shizuku", name = "provider", version.ref = "shizuku" }
 shizuku-hidden = { module = "dev.rikka.hidden:stub", version.ref = "shizuku-hidden" }
 shizuku-refine = { module = "dev.rikka.tools.refine:runtime", version.ref = "shizuku-refine" }
-
 
 simple-storage = { module = "com.anggrayudi:storage", version.ref = "simple-storage" }
 
@@ -98,7 +130,7 @@ room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "
 room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "pyrolysis-room" }
 room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "pyrolysis-room" }
 datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
-datastore-core = { module = "androidx.datastore:datastore", version.ref = "datastore" }
+datastore-core = { module = "androidx.datastore:datastore-preferences-core", version.ref = "datastore" }
 
 vico-compose = { group = "com.patrykandpatrick.vico", name = "compose", version.ref = "vico" }
 vico-compose-m3 = { group = "com.patrykandpatrick.vico", name = "compose-m3", version.ref = "vico" }
@@ -106,23 +138,24 @@ vico-compose-m3 = { group = "com.patrykandpatrick.vico", name = "compose-m3", ve
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 
 # 注入
+koin-compose-viewmodel = { module = "io.insert-koin:koin-compose-viewmodel", version.ref = "koin" }
 koin-android-compose = { module = "io.insert-koin:koin-androidx-compose", version.ref = "koin" }
 koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }
 koin-workmanager = { module = "io.insert-koin:koin-androidx-workmanager",version.ref = "koin" }
 koin-annotations = { module = "io.insert-koin:koin-annotations", version.ref = "koin-annotations" }
 koin-ksp-compiler = { module = "io.insert-koin:koin-ksp-compiler", version.ref = "koin-annotations" }
 koin-startup = { module = "io.insert-koin:koin-androidx-startup",version.ref = "koin"}
-compose-adaptive = { module = "androidx.compose.material3.adaptive:adaptive" }
-compose-adaptive-layout = { module = "androidx.compose.material3.adaptive:adaptive-layout" }
-compose-adaptive-navigation = { module = "androidx.compose.material3.adaptive:adaptive-navigation" }
-
+compose-adaptive = { module = "androidx.compose.material3.adaptive:adaptive", version.ref = "compose-adaptive" }
+compose-adaptive-layout = { module = "androidx.compose.material3.adaptive:adaptive-layout", version.ref = "compose-adaptive" }
+compose-adaptive-navigation = { module = "androidx.compose.material3.adaptive:adaptive-navigation", version.ref = "compose-adaptive" }
 # 网络与序列化
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "pyrolysis-ktor" }
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "pyrolysis-ktor" }
-ktor-client-js = { module = "io.ktor:ktor-client-js", version.ref = "pyrolysis-ktor" } # 新增 JS 引擎
+ktor-client-js = { module = "io.ktor:ktor-client-js", version.ref = "pyrolysis-ktor" }
 ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "pyrolysis-ktor" }
 ktor-serialization-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "pyrolysis-ktor" }
 ktor-io = { module = "io.ktor:ktor-io", version.ref = "pyrolysis-ktor" }
+kotlinx-io = { module = "org.jetbrains.kotlinx:kotlinx-io-core", version.ref = "kotlinx-io" }
 ktor-client-logging = { module = "io.ktor:ktor-client-logging", version.ref = "pyrolysis-ktor" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "pyrolysis-serialization" }
 
@@ -136,14 +169,22 @@ kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.
 kotlinx-collections-immutable = { module = "org.jetbrains.kotlinx:kotlinx-collections-immutable", version.ref = "kotlinx-collections" }
 compose-html-converter = { module = "be.digitalia.compose.htmlconverter:htmlconverter", version.ref = "html-converter" }
 
+# --- Cryptography Kotlin 依赖 ---
+cryptography-core = { group = "dev.whyoleg.cryptography", name = "cryptography-core", version.ref = "cryptography" }
+cryptography-provider-optimal = { group = "dev.whyoleg.cryptography", name = "cryptography-provider-optimal", version.ref = "cryptography" }
+
 [plugins]
 android-application = { id = "com.android.application", version.ref = "pyrolysis-agp" }
 android-library = { id = "com.android.library", version.ref = "pyrolysis-agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "pyrolysis-kotlin" }
-kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "pyrolysis-kotlin" } # 新增
-compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "compose-multiplatform" } # 新增
-kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "pyrolysis-kotlin" }
-ksp = { id = "com.google.devtools.ksp", version = "2.2.21-2.0.5" }
-kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "pyrolysis-kotlin" }
+android-multiplatform-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "pyrolysis-agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "compose-multiplatform" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+androidx-room3 = { id = "androidx.room3", version.ref = "pyrolysis-room3" }
+# 升级 KSP 到 2.3.8
+ksp = { id = "com.google.devtools.ksp", version = "2.3.8" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 protobuf = { id = "com.google.protobuf", version.ref = "protobuf-plugin" }
 shizuku-refine = { id = "dev.rikka.tools.refine", version.ref = "shizuku-refine" }
