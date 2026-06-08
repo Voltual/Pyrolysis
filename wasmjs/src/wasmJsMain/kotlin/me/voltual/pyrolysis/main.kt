@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.browser.document
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.preloadFont
+import coil3.compose.setSingletonImageLoaderFactory
 import me.voltual.pyrolysis.di.commonModule
 import me.voltual.pyrolysis.di.platformModule
 import me.voltual.pyrolysis.Res
@@ -35,11 +36,14 @@ import org.koin.core.context.startKoin
 fun main() {
     startKoin {
         modules(commonModule, platformModule)
-    }
+    }    
 
     val composeRoot = document.getElementById("ComposeApp")!!
 
     ComposeViewport(composeRoot) {
+    setSingletonImageLoaderFactory { context ->
+            createImageLoader(context)
+        }
         @OptIn(ExperimentalResourceApi::class)
         val unifontState = preloadFont(Res.font.unifont)
         val unifont = unifontState.value
