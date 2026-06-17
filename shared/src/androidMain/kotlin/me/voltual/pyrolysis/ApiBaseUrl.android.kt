@@ -1,4 +1,4 @@
 package me.voltual.pyrolysis
 
-actual val ApiBaseUrl: String = "http://apk.xiaoqu.online/"
-actual val WanyueyunUploadApiBaseUrl: String = "http://wanyueyun-x.xbjstd.cn:9812/"
+actual val DefaultApiBaseUrl: String = "http://apk.xiaoqu.online/"
+actual val DefaultWanyueyunUploadApiBaseUrl: String = "http://wanyueyun-x.xbjstd.cn:9812/"

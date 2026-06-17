@@ -18,8 +18,8 @@ buildConfig {
     useKotlinOutput()
     packageName("me.voltual.pyrolysis.shared")
     
-    buildConfigField("VERSION_NAME", "23.2")
-    buildConfigField("VERSION_CODE", 668) 
+    buildConfigField("VERSION_NAME", "23.3")
+    buildConfigField("VERSION_CODE", 669) 
 }
 
 kotlin {
@@ -124,4 +124,11 @@ room3 {
 dependencies {
     add("kspAndroid", libs.room3.compiler)
     add("kspWasmJs", libs.room3.compiler)
+}
+
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
 }
