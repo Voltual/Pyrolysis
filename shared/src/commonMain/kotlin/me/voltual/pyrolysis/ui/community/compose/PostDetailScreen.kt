@@ -61,6 +61,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.voltual.pyrolysis.AuthRepository // 导入新 Repository
 import me.voltual.pyrolysis.KtorClient
+import me.voltual.pyrolysis.ApiUrlProvider
 import me.voltual.pyrolysis.ui.*
 import me.voltual.pyrolysis.core.ui.animation.materialSharedAxisYIn
 import me.voltual.pyrolysis.core.ui.animation.materialSharedAxisYOut
@@ -370,8 +371,9 @@ fun PostDetailScreen(
     }
 
 if (showShareDialog) {
+    // 使用 ApiUrlProvider.apiBaseUrl 构建分享链接
     val shareUrl = postDetail?.posturl?.takeIf { it.isNotEmpty() } 
-        ?: "https://api.smallfun.cn/post/${postDetail?.id}.html"  // 备用方案
+        ?: "${ApiUrlProvider.apiBaseUrl.trimEnd('/')}/post/${postDetail?.id}.html"
     
     AlertDialog(
         onDismissRequest = { showShareDialog = false },
