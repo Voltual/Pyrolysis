@@ -33,7 +33,7 @@ import kotlin.time.Duration.Companion.seconds
 class PyrolysisNetworkException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
 object KtorClient {
-    private const val UPLOAD_BASE_URL = "https://file.bz6.top/"
+    private const val UPLOAD_BASE_URL = "https://file.smallfun.cn/"
     
     private const val MAX_RETRIES = 3
     private val RETRY_DELAY = 1000.milliseconds
@@ -67,10 +67,6 @@ object KtorClient {
 
     val uploadHttpClient = HttpClient() {
         defaultRequest { url(UPLOAD_BASE_URL) }
-        install(ContentNegotiation) { json(commonJson) }
-    }
-
-    val wanyueyunUploadHttpClient = HttpClient() {
         install(ContentNegotiation) { json(commonJson) }
     }
 
@@ -533,14 +529,7 @@ data class PostDetail(
         val downurl: String?,
         val viewurl: String?
     )
-    
-    @Serializable
-    data class WanyueyunUploadResponse(
-        val code: Int,
-        val msg: String,
-        val data: String?
-    )
-    
+        
     fun AppDetail.toJson(): String = commonJson.encodeToString(AppDetail.serializer(), this)
     fun String.toAppDetail(): AppDetail? = runCatching { 
         commonJson.decodeFromString(AppDetail.serializer(), this) 
@@ -996,6 +985,5 @@ data class PostDetail(
     fun close() {
         httpClient.close()
         uploadHttpClient.close()
-        wanyueyunUploadHttpClient.close()
     }
 }
