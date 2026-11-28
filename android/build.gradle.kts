@@ -2,14 +2,14 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    id("kotlin-parcelize")
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.androidx.room3)    
-//    alias(libs.plugins.protobuf)
-    alias(libs.plugins.shizuku.refine)
 }
+
+val appVersionName: String = providers.gradleProperty("APP_VERSION_NAME").get()
+val appVersionCode: Int = providers.gradleProperty("APP_VERSION_CODE").get().toInt()
 
 android {
     val keystorePropertiesFile = rootProject.file("keystore.properties")
@@ -21,17 +21,17 @@ android {
     namespace = "me.voltual.pyrolysis"
     compileSdk = 37
 
-    // AGP 9.0 新的基础包名设置方式
+    // AGP 9.0 新的基础包名设置方式：带版本号与渠道标识 -> Pyrolysis23.7-android-arm64-v8a-release.apk
     base {
-        archivesName.set("Pyrolysis")
+        archivesName.set("Pyrolysis${appVersionName}-android")
     }
 
     defaultConfig {
         applicationId = "me.voltual.pyrolysis"
         minSdk = 24
         targetSdk = 37
-        versionCode = 673
-        versionName = "23.7"
+        versionCode = appVersionCode
+        versionName = appVersionName
         multiDexEnabled = true
         buildConfigField("String", "LICENSE", "\"GPLv3\"")
         // 此处删除了 resourceConfigurations
@@ -111,13 +111,9 @@ dependencies {
     // 基础
     coreLibraryDesugaring(libs.android.desugar)
     implementation(libs.google.material)
-    implementation(libs.okhttp)
-    implementation(libs.fragment)
-    implementation(libs.biometric)
-    implementation(libs.simple.storage)
-    
-                    implementation(libs.room3.runtime)
-                implementation(libs.sqlite.bundled)
+    implementation(libs.okhttp)    
+    implementation(libs.room3.runtime)
+//    implementation(libs.sqlite.bundled)
     
     // Compose
     implementation(platform(libs.compose.bom))
@@ -130,12 +126,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.compose.navigation3)
     implementation("androidx.lifecycle:lifecycle-viewmodel-navigation3:2.10.0")
-    implementation(libs.zxing.core)
     implementation(libs.compose.navigation3.ui)
-    implementation(libs.compose.adaptive)
-    implementation(libs.compose.adaptive.layout)
-    implementation(libs.compose.adaptive.navigation)
-
     // 图片与异步
     implementation(libs.coil.compose)
     implementation(libs.coil.network.ktor)
@@ -149,30 +140,18 @@ dependencies {
     // 播放器与 UI
     implementation(libs.ijkplayer)
     implementation(project(":DanmakuFlameMaster"))
-    implementation(project(":ApkParser"))
+
     implementation(project(":shared"))
     implementation(libs.markdown)
 
     // 存储
     implementation(libs.datastore.preferences)
-    implementation(libs.vico.compose)
-    implementation(libs.vico.compose.m3)
-    implementation(libs.datastore.core)
-    
-    //Shizuku
-    implementation(libs.shizuku.api)
-    implementation(libs.shizuku.provider)
-    implementation(libs.shizuku.refine)
-    compileOnly(libs.shizuku.hidden)
-    
-    //Libsu
-    implementation(libs.libsu.core)
+    implementation(libs.datastore.core)       
 
     // Koin 注入
     implementation(libs.koin.android.compose)
     implementation(libs.koin.core)
     implementation(libs.koin.annotations)
-    implementation(libs.koin.workmanager)
     implementation(libs.koin.startup)
     ksp(libs.koin.ksp.compiler)
     ksp(libs.room3.compiler)
@@ -182,37 +161,9 @@ dependencies {
     implementation(libs.ktor.client.okhttp)
     implementation(libs.ktor.client.content.negotiation)
     implementation(libs.ktor.serialization.json)
-    implementation(libs.work.runtime)
     implementation(libs.ktor.io)
     implementation(libs.ktor.client.logging)
     implementation(libs.kotlinx.serialization.json)
-
-
-    // --- Neo Store 移植依赖 ---
-    implementation(libs.kotlinx.datetime)
-    implementation(libs.kotlinx.collections.immutable)
-    implementation(libs.compose.html.converter)
-}
-
-/*protobuf {
-    protoc {
-        artifact = libs.protoc.artifact.get().toString()
-    }
-    generateProtoTasks {
-        all().forEach { task ->
-            task.builtins {
-                create("java")
-                create("kotlin")
-            }
-        }
-    }
-}*/
-
-tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-    compilerOptions {
-        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
-        freeCompilerArgs.add("-XXLanguage:+ExplicitBackingFields")
-    }
 }
 
 room3 {
