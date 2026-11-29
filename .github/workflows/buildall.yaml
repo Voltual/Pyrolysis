@@ -378,10 +378,10 @@ jobs:
           retention-days: 3
 
   # ==========================================
-  # 6. 汇总全平台产物并创建单个 Draft Release
+  # 6. 汇总全平台产物并创建发行版 (GitHub Draft + Gitee Release)
   # ==========================================
   release-all:
-    name: Create Unified Draft Release
+    name: Create Unified Draft Release & Sync Gitee
     needs:
       - build-android
       - build-android-fdroid
@@ -427,7 +427,8 @@ jobs:
       - name: List All Collected Artifacts
         run: ls -lh release-artifacts
 
-      - name: Create Unified Draft Release
+      # 1. 创建 GitHub 草稿发行版 (包含全平台产物)
+      - name: Create Unified Draft Release on GitHub
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.version.outputs.BUILD_VERSION }}
@@ -459,3 +460,43 @@ jobs:
             release-artifacts/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # 2. 筛选并准备 Gitee 需要上传的指定产物
+      - name: Prepare Gitee Specific Artifacts
+        shell: bash
+        run: |
+          mkdir -p gitee-artifacts
+          
+          # 查找并复制 Android 标准版 release apk
+          find release-artifacts -type f -name "*-release.apk" ! -name "*fdroid*" -exec cp {} gitee-artifacts/ \;
+          
+          # 查找并复制 Android F-Droid 版 release apk
+          find release-artifacts -type f -name "*fdroid*-release.apk" -exec cp {} gitee-artifacts/ \;
+          
+          # 查找并复制 Wasm 压缩包
+          find release-artifacts -type f -name "*-wasm.zip" -exec cp {} gitee-artifacts/ \;
+          
+          echo "=== 准备上传到 Gitee 的文件清单 ==="
+          ls -lh gitee-artifacts/
+
+      # 3. 使用 action-gitee-release 在 Gitee 创建 Release 并上传指定产物
+      - name: Create Gitee Release and Upload Artifacts
+        uses: nicennnnnnnlee/action-gitee-release@master
+        with:
+          gitee_action: create_release
+          gitee_owner: 'Voltula'
+          gitee_repo: 'bbq'
+          gitee_token: ${{ secrets.GITEE_TOKEN }}
+          gitee_tag_name: ${{ steps.version.outputs.BUILD_VERSION }}
+          gitee_release_name: "Pyrolysis${{ steps.version.outputs.APP_VERSION }}-release"
+          gitee_release_body: |
+            ### 全平台构建信息
+            - **应用版本**: `${{ steps.version.outputs.APP_VERSION }}` (Build `${{ steps.version.outputs.APP_CODE }}`)
+            - **提交 SHA**: `${{ github.sha }}`
+            - **构建时间**: `${{ steps.version.outputs.TIMESTAMP }}`
+            
+            > **包含产物**: Android标准版 Release APK、Android F-Droid版 Release APK、Web WasmJS 压缩包。
+          gitee_target_commitish: 'master'
+          gitee_upload_retry_times: '3'
+          gitee_files: |
+            gitee-artifacts/*
