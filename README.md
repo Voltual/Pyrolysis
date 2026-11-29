@@ -28,3 +28,4 @@ RikkaHub（AGPLv3）:https://github.com/rikkahub/rikkahub/
 bilimiao（GPLv3）:https://github.com/10miaomiao/bilimiao2
 Droid-ify（GPLv3）:https://github.com/Droid-ify/client
 Neo Store（GPLv3）:https://github.com/NeoApplications/Neo-Store
+KotlinConf App（Apache-2.0）:https://github.com/JetBrains/kotlinconf-app

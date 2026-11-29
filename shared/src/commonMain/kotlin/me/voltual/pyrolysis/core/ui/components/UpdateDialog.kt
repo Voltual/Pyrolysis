@@ -26,6 +26,9 @@ import me.voltual.pyrolysis.core.utils.UpdateChecker
 import me.voltual.pyrolysis.data.UpdateInfo
 import me.voltual.pyrolysis.getPlatformType
 
+// JVM 版本由于安装包体积原因无法上传到 Gitee Releases，统一下载入口指向 GitHub
+private const val GITHUB_RELEASES_URL = "https://github.com/Voltual/Pyrolysis/releases"
+
 @Composable
 fun UpdateDialog(updateInfo: UpdateInfo, onDismiss: () -> Unit) {
     val uriHandler = LocalUriHandler.current
@@ -56,89 +59,114 @@ fun UpdateDialog(updateInfo: UpdateInfo, onDismiss: () -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                     style = MaterialTheme.typography.headlineSmall
                 )
-                
+
                 Spacer(modifier = Modifier.height(12.dp))
-                
+
                 Text(
                     text = updateInfo.body,
                     textAlign = TextAlign.Start,
                     modifier = Modifier.fillMaxWidth(),
                     style = MaterialTheme.typography.bodyMedium
                 )
-                
+
                 Spacer(modifier = Modifier.height(16.dp))
 
-                if (platformType.isAndroid) {
-                    if (channelAssets.isNotEmpty()) {
-                        Text(
-                            text = "💡 提示：32位设备请下载v7a，64位下载v8a",
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth(),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        
-                        channelAssets.forEach { asset ->
-                            Button(
-                                onClick = {
-                                    runCatching {
-                                        uriHandler.openUri(Url(asset.browser_download_url).toString())
-                                    }
-                                },
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-                            ) {
-                                Text(text = "下载 ${asset.name}")
+                when {
+                    platformType.isAndroid -> {
+                        if (channelAssets.isNotEmpty()) {
+                            Text(
+                                text = "💡 提示：32位设备请下载v7a，64位下载v8a",
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth(),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            channelAssets.forEach { asset ->
+                                Button(
+                                    onClick = {
+                                        runCatching {
+                                            uriHandler.openUri(Url(asset.browser_download_url).toString())
+                                        }
+                                    },
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                                ) {
+                                    Text(text = "下载 ${asset.name}")
+                                }
                             }
+                        } else {
+                            Text(
+                                text = "当前渠道（${platformType.id}）暂未发布此版本的安装包",
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth(),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
-                    } else {
-                        Text(
-                            text = "当前渠道（${platformType.id}）暂未发布此版本的安装包",
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth(),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
                     }
-                } else if (platformType == PlatformType.WEB_WASM) {
-                    if (channelAssets.isNotEmpty()) {
+
+                    platformType == PlatformType.JVM -> {
+                        // JVM 桌面版安装包未上传到 Gitee，固定引导用户前往 GitHub Releases 下载
                         Text(
-                            text = " 监测到当前为 Web 环境。若您是私有部署，请下载下方构建产物覆盖部署或者联系站长更新",
+                            text = "🖥 桌面版（JVM）安装包由于体积原因未上传到 Gitee，请前往 GitHub Releases 页面下载对应平台的版本。",
                             textAlign = TextAlign.Start,
                             modifier = Modifier.fillMaxWidth(),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.height(8.dp))
-                        
-                        channelAssets.forEach { asset ->
-                            Button(
-                                onClick = {
-                                    runCatching {
-                                        uriHandler.openUri(Url(asset.browser_download_url).toString())
-                                    }
-                                },
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.secondary
-                                )
-                            ) {
-                                Text(text = "下载部署包 ${asset.name}")
-                            }
+
+                        Button(
+                            onClick = {
+                                runCatching { uriHandler.openUri(GITHUB_RELEASES_URL) }
+                            },
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                        ) {
+                            Text(text = "前往 GitHub Releases 下载")
                         }
-                    } else {
-                        Text(
-                            text = "当前 Web 渠道暂未发布此版本的构建产物",
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth(),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                    }
+
+                    platformType == PlatformType.WEB_WASM -> {
+                        if (channelAssets.isNotEmpty()) {
+                            Text(
+                                text = " 监测到当前为 Web 环境。若您是私有部署，请下载下方构建产物覆盖部署或者联系站长更新",
+                                textAlign = TextAlign.Start,
+                                modifier = Modifier.fillMaxWidth(),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            channelAssets.forEach { asset ->
+                                Button(
+                                    onClick = {
+                                        runCatching {
+                                            uriHandler.openUri(Url(asset.browser_download_url).toString())
+                                        }
+                                    },
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.secondary
+                                    )
+                                ) {
+                                    Text(text = "下载部署包 ${asset.name}")
+                                }
+                            }
+                        } else {
+                            Text(
+                                text = "当前 Web 渠道暂未发布此版本的构建产物",
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth(),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
-                
+
                 TextButton(
                     onClick = onDismiss,
                     modifier = Modifier.align(Alignment.End)

@@ -24,7 +24,7 @@ allprojects {
         project.the<org.jetbrains.kotlin.gradle.targets.wasm.yarn.WasmYarnRootEnvSpec>().download = false
     }
     
-    configurations.all {
+/*    configurations.all {    
         resolutionStrategy {
             eachDependency {
                 // 如果发现有第三方库（比如 Coil）偷偷引进了旧版 skiko
@@ -34,8 +34,10 @@ allprojects {
                 }
             }
         }
-    }
+    }*/
+//Bro排除了半天为什么更新了依赖，skiko还在旧版本，最终发现是自己写死版本了o_O，所以现在注释掉锁死逻辑
 }
+
 tasks.named<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }

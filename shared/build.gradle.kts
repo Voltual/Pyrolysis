@@ -19,9 +19,12 @@ val appVersionCode: Int = providers.gradleProperty("APP_VERSION_CODE").get().toI
 val shellVersionAndroid: String = providers.gradleProperty("SHELL_VERSION_ANDROID").get()
 val shellVersionFdroid: String = providers.gradleProperty("SHELL_VERSION_FDROID").get()
 val shellVersionWasm: String = providers.gradleProperty("SHELL_VERSION_WASM").get()
+val shellVersionJvm: String = providers.gradleProperty("SHELL_VERSION_JVM").get()
 
 buildConfig {
-    useKotlinOutput()
+    useKotlinOutput {
+        internalVisibility = false
+    }
     packageName("me.voltual.pyrolysis.shared")
     
     buildConfigField("VERSION_NAME", appVersionName)
@@ -29,6 +32,7 @@ buildConfig {
     buildConfigField("SHELL_VERSION_ANDROID", shellVersionAndroid)
     buildConfigField("SHELL_VERSION_FDROID", shellVersionFdroid)
     buildConfigField("SHELL_VERSION_WASM", shellVersionWasm)
+    buildConfigField("SHELL_VERSION_JVM", shellVersionJvm)
 }
 
 kotlin {
@@ -41,6 +45,12 @@ kotlin {
             enable = true
         }
 
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
+        }
+    }
+
+    jvm {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
         }
@@ -61,6 +71,7 @@ kotlin {
                 implementation(libs.compose.foundation)              
                 implementation(libs.jetbrains.lifecycle.viewmodelNavigation3)
                 implementation(libs.jetbrains.material3.adaptiveNavigation3)
+                api(libs.jetbrains.navigation3.ui)
                 implementation(libs.compose.material3)
                 implementation(libs.ktor.client.core)
                 implementation(libs.markdown)
@@ -108,6 +119,16 @@ kotlin {
             }
         }
 
+        val jvmMain by getting {
+            dependencies {
+                implementation(libs.ktor.client.okhttp)
+                implementation(libs.sqlite.bundled)
+                implementation(project(":ApkParser"))
+                implementation(libs.coil.network.ktor)
+                implementation(libs.kotlinx.coroutines.swing)
+            }
+        }
+
         wasmJsMain.dependencies {
             implementation(libs.ktor.client.js.wasm)    
             implementation(project(":ApkParser"))                
@@ -132,6 +153,7 @@ room3 {
 
 dependencies {
     add("kspAndroid", libs.room3.compiler)
+    add("kspJvm", libs.room3.compiler)
     add("kspWasmJs", libs.room3.compiler)
 }
 

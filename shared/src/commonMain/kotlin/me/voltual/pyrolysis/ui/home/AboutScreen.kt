@@ -272,6 +272,7 @@ fun AcknowledgmentsCard(uriHandler: UriHandler) {
         * **bilimiao (GPLv3)**: [GitHub](https://github.com/10miaomiao/bilimiao2)
         * **Droid-ify (GPLv3)**: [GitHub](https://github.com/Droid-ify/client)
         * **Neo Store (GPLv3)**: [GitHub](https://github.com/NeoApplications/Neo-Store)
+        * **KotlinConf App (Apache-2.0)**: [GitHub](https://github.com/JetBrains/kotlinconf-app)
     """.trimIndent()
 
     Card(

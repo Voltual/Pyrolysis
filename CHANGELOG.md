@@ -77,3 +77,16 @@ wasmJs {
 啊啊啊啊。就算是代理，coil本身没有那么聪明coil只认绝对url，不会识别相对url路径!!
 
 Platform.kt的实现参考了kotlinconf
+
+/*    configurations.all {    
+        resolutionStrategy {
+            eachDependency {
+                // 如果发现有第三方库（比如 Coil）偷偷引进了旧版 skiko
+                if (requested.group == "org.jetbrains.skiko") {
+                    // 强行把它转为框架目前正在使用的稳定版
+                    useVersion("0.148.1")
+                }
+            }
+        }
+    }*/
+//Bro排除了半天为什么更新了依赖，skiko还在旧版本，最终发现是自己写死版本了o_O，所以现在注释掉锁死逻辑

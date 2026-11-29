@@ -1,0 +1,461 @@
+name: Build All Platforms CI
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_note:
+        description: 'Draft Release 正文中'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  # ==========================================
+  # 1. Android 标准版
+  # ==========================================
+  build-android:
+    name: Build Android
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          java-version: "25"
+          distribution: "temurin"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.10.0'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Decode Keystore
+        env:
+          ENCODED_STRING: ${{ secrets.SIGNING_KEY }}
+        run: |
+          echo "$ENCODED_STRING" | base64 -d > android/tag_keystore.p12
+
+      - name: Build Android Release & Debug
+        run: ./gradlew :android:assembleRelease :android:assembleDebug
+        env:
+          KEYSTORE_PATH: tag_keystore.p12
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
+      - name: Collect Android Artifacts
+        shell: bash
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/build-artifacts"
+          if [ -d "android/build/outputs/apk/release" ]; then
+            find android/build/outputs/apk/release -type f -name "*.apk" -exec cp {} "$GITHUB_WORKSPACE/build-artifacts/" \;
+          fi
+          if [ -d "android/build/outputs/apk/debug" ]; then
+            find android/build/outputs/apk/debug -type f -name "*.apk" -exec cp {} "$GITHUB_WORKSPACE/build-artifacts/" \;
+          fi
+          if [ -f "android/build/outputs/mapping/release/mapping.txt" ]; then
+            cp android/build/outputs/mapping/release/mapping.txt "$GITHUB_WORKSPACE/build-artifacts/android-mapping.txt"
+          fi
+          ls -lh "$GITHUB_WORKSPACE/build-artifacts"
+          if [ -z "$(ls -A "$GITHUB_WORKSPACE/build-artifacts")" ]; then
+            echo "Error: No Android artifacts were generated!"
+            exit 1
+          fi
+
+      - name: Upload Android Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: buildall-artifacts-android
+          path: build-artifacts/*
+          retention-days: 3
+
+  # ==========================================
+  # 2. Android F-Droid 版
+  # ==========================================
+  build-android-fdroid:
+    name: Build Android F-Droid
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          java-version: "25"
+          distribution: "temurin"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.10.0'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Decode Keystore
+        env:
+          ENCODED_STRING: ${{ secrets.SIGNING_KEY }}
+        run: |
+          echo "$ENCODED_STRING" | base64 -d > android-f-droid/tag_keystore.p12
+
+      - name: Build Android F-Droid Release & Debug
+        run: ./gradlew :android-f-droid:assembleRelease :android-f-droid:assembleDebug
+        env:
+          KEYSTORE_PATH: tag_keystore.p12
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
+      - name: Collect Android F-Droid Artifacts
+        shell: bash
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/build-artifacts"
+          if [ -d "android-f-droid/build/outputs/apk/release" ]; then
+            find android-f-droid/build/outputs/apk/release -type f -name "*.apk" -exec cp {} "$GITHUB_WORKSPACE/build-artifacts/" \;
+          fi
+          if [ -d "android-f-droid/build/outputs/apk/debug" ]; then
+            find android-f-droid/build/outputs/apk/debug -type f -name "*.apk" -exec cp {} "$GITHUB_WORKSPACE/build-artifacts/" \;
+          fi
+          if [ -f "android-f-droid/build/outputs/mapping/release/mapping.txt" ]; then
+            cp android-f-droid/build/outputs/mapping/release/mapping.txt "$GITHUB_WORKSPACE/build-artifacts/fdroid-mapping.txt"
+          fi
+          ls -lh "$GITHUB_WORKSPACE/build-artifacts"
+          if [ -z "$(ls -A "$GITHUB_WORKSPACE/build-artifacts")" ]; then
+            echo "Error: No Android F-Droid artifacts were generated!"
+            exit 1
+          fi
+
+      - name: Upload Android F-Droid Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: buildall-artifacts-android-fdroid
+          path: build-artifacts/*
+          retention-days: 3
+
+  # ==========================================
+  # 3. Web WasmJS 版
+  # ==========================================
+  build-wasmjs:
+    name: Build Web WasmJS
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          java-version: "25"
+          distribution: "temurin"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.10.0'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Decode Keystore
+        env:
+          ENCODED_STRING: ${{ secrets.SIGNING_KEY }}
+        run: |
+          echo "$ENCODED_STRING" | base64 -d > android/tag_keystore.p12
+
+      - name: Read app version
+        id: app_ver
+        shell: bash
+        run: |
+          APP_VER=$(grep -E '^APP_VERSION_NAME=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
+          echo "APP_VERSION=${APP_VER}" >> $GITHUB_OUTPUT
+
+      - name: Build WasmJS Distribution
+        run: ./gradlew :wasmjs:wasmJsBrowserDistribution
+        env:
+          KEYSTORE_PATH: tag_keystore.p12
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
+      - name: Package WasmJS Outputs
+        shell: bash
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/build-artifacts"
+          ZIP_NAME="Pyrolysis${{ steps.app_ver.outputs.APP_VERSION }}-wasm.zip"
+          if [ -d "wasmjs/build/dist/wasmJs/productionExecutable" ]; then
+            cd wasmjs/build/dist/wasmJs/productionExecutable
+            zip -r "$GITHUB_WORKSPACE/build-artifacts/${ZIP_NAME}" .
+            cd -
+          elif [ -d "wasmjs/build/dist/wasmJs/developmentExecutable" ]; then
+            cd wasmjs/build/dist/wasmJs/developmentExecutable
+            zip -r "$GITHUB_WORKSPACE/build-artifacts/${ZIP_NAME}" .
+            cd -
+          else
+            echo "Error: WasmJS distribution directory not found!"
+            exit 1
+          fi
+          ls -lh "$GITHUB_WORKSPACE/build-artifacts"
+
+      - name: Upload WasmJS Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: buildall-artifacts-wasmjs
+          path: build-artifacts/*
+          retention-days: 3
+
+  # ==========================================
+  # 4. Desktop 多端矩阵 (Linux x64 / Windows x64 / macOS ARM64)
+  # ==========================================
+  build-desktop:
+    name: Build Desktop (${{ matrix.platform }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x64
+            os: ubuntu-latest
+          - platform: windows-x64
+            os: windows-latest
+          - platform: macos-arm64
+            os: macos-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          java-version: "25"
+          distribution: "temurin"
+
+      - name: Install Linux packaging dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fakeroot binutils libfuse2
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Read app version
+        id: app_ver
+        shell: bash
+        run: |
+          APP_VER=$(grep -E '^APP_VERSION_NAME=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
+          echo "APP_VERSION=${APP_VER}" >> $GITHUB_OUTPUT
+
+      - name: Build Desktop Packages (Linux)
+        if: runner.os == 'Linux'
+        run: ./gradlew :desktop:packageUberJarForCurrentOS :desktop:packageDeb :desktop:packageAppImage
+
+      - name: Build Desktop Packages (Windows)
+        if: runner.os == 'Windows'
+        run: .\gradlew.bat :desktop:packageMsi
+
+      - name: Build Desktop Packages (macOS)
+        if: runner.os == 'macOS'
+        run: ./gradlew :desktop:packageDmg
+
+      - name: Collect Platform Artifacts
+        shell: bash
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/build-artifacts"
+          APP_VER="${{ steps.app_ver.outputs.APP_VERSION }}"
+          PLAT="${{ matrix.platform }}"
+
+          if [ "${{ runner.os }}" = "Linux" ]; then
+            JAR_FILE=$(find desktop/build/compose/jars -maxdepth 1 -type f -name "*.jar" | head -n 1)
+            [ -n "$JAR_FILE" ] && cp "$JAR_FILE" "$GITHUB_WORKSPACE/build-artifacts/Pyrolysis${APP_VER}-desktop-uberjar.jar"
+
+            DEB_FILE=$(find desktop/build/compose/binaries -type f -name "*.deb" | head -n 1)
+            [ -n "$DEB_FILE" ] && cp "$DEB_FILE" "$GITHUB_WORKSPACE/build-artifacts/Pyrolysis${APP_VER}-desktop-${PLAT}.deb"
+
+            APPIMAGE_FILE=$(find desktop/build/compose/binaries -type f -name "*.AppImage" | head -n 1)
+            [ -n "$APPIMAGE_FILE" ] && cp "$APPIMAGE_FILE" "$GITHUB_WORKSPACE/build-artifacts/Pyrolysis${APP_VER}-desktop-${PLAT}.AppImage"
+          elif [ "${{ runner.os }}" = "Windows" ]; then
+            MSI_FILE=$(find desktop/build/compose/binaries -type f -name "*.msi" | head -n 1)
+            [ -n "$MSI_FILE" ] && cp "$MSI_FILE" "$GITHUB_WORKSPACE/build-artifacts/Pyrolysis${APP_VER}-desktop-${PLAT}.msi"
+          elif [ "${{ runner.os }}" = "macOS" ]; then
+            DMG_FILE=$(find desktop/build/compose/binaries -type f -name "*.dmg" | head -n 1)
+            [ -n "$DMG_FILE" ] && cp "$DMG_FILE" "$GITHUB_WORKSPACE/build-artifacts/Pyrolysis${APP_VER}-desktop-${PLAT}.dmg"
+          fi
+
+          ls -lh "$GITHUB_WORKSPACE/build-artifacts"
+          if [ -z "$(ls -A "$GITHUB_WORKSPACE/build-artifacts")" ]; then
+            echo "Error: No desktop artifacts were generated for ${PLAT}!"
+            exit 1
+          fi
+
+      - name: Upload Platform Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: buildall-artifacts-desktop-${{ matrix.platform }}
+          path: build-artifacts/*
+          retention-days: 3
+
+  # ==========================================
+  # 5. Desktop Linux ARM64 原生构建
+  # ==========================================
+  build-desktop-linux-arm64:
+    name: Build Desktop (linux-arm64)
+    runs-on: ubuntu-24.04-arm
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          java-version: "25"
+          distribution: "temurin"
+
+      - name: Install Linux packaging dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fakeroot binutils libfuse2
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Read app version
+        id: app_ver
+        shell: bash
+        run: |
+          APP_VER=$(grep -E '^APP_VERSION_NAME=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
+          echo "APP_VERSION=${APP_VER}" >> $GITHUB_OUTPUT
+
+      - name: Build Desktop Packages (Linux ARM64)
+        run: ./gradlew :desktop:packageDeb :desktop:packageAppImage
+
+      - name: Collect Linux ARM64 Artifacts
+        shell: bash
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/build-artifacts"
+          APP_VER="${{ steps.app_ver.outputs.APP_VERSION }}"
+          PLAT="linux-arm64"
+
+          DEB_FILE=$(find desktop/build/compose/binaries -type f -name "*.deb" | head -n 1)
+          [ -n "$DEB_FILE" ] && cp "$DEB_FILE" "$GITHUB_WORKSPACE/build-artifacts/Pyrolysis${APP_VER}-desktop-${PLAT}.deb"
+
+          APPIMAGE_FILE=$(find desktop/build/compose/binaries -type f -name "*.AppImage" | head -n 1)
+          [ -n "$APPIMAGE_FILE" ] && cp "$APPIMAGE_FILE" "$GITHUB_WORKSPACE/build-artifacts/Pyrolysis${APP_VER}-desktop-${PLAT}.AppImage"
+
+          ls -lh "$GITHUB_WORKSPACE/build-artifacts"
+          if [ -z "$(ls -A "$GITHUB_WORKSPACE/build-artifacts")" ]; then
+            echo "Error: No desktop artifacts were generated for ${PLAT}!"
+            exit 1
+          fi
+
+      - name: Upload Linux ARM64 Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: buildall-artifacts-desktop-linux-arm64
+          path: build-artifacts/*
+          retention-days: 3
+
+  # ==========================================
+  # 6. 汇总全平台产物并创建单个 Draft Release
+  # ==========================================
+  release-all:
+    name: Create Unified Draft Release
+    needs:
+      - build-android
+      - build-android-fdroid
+      - build-wasmjs
+      - build-desktop
+      - build-desktop-linux-arm64
+    if: success()
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Get version info
+        id: version
+        shell: bash
+        run: |
+          APP_VER=$(grep -E '^APP_VERSION_NAME=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
+          APP_CODE=$(grep -E '^APP_VERSION_CODE=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
+          SHELL_ANDROID=$(grep -E '^SHELL_VERSION_ANDROID=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
+          SHELL_FDROID=$(grep -E '^SHELL_VERSION_FDROID=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
+          SHELL_WASM=$(grep -E '^SHELL_VERSION_WASM=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
+          SHELL_JVM=$(grep -E '^SHELL_VERSION_JVM=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
+
+          echo "APP_VERSION=${APP_VER}" >> $GITHUB_OUTPUT
+          echo "APP_CODE=${APP_CODE}" >> $GITHUB_OUTPUT
+          echo "SHELL_ANDROID=${SHELL_ANDROID}" >> $GITHUB_OUTPUT
+          echo "SHELL_FDROID=${SHELL_FDROID}" >> $GITHUB_OUTPUT
+          echo "SHELL_WASM=${SHELL_WASM}" >> $GITHUB_OUTPUT
+          echo "SHELL_JVM=${SHELL_JVM}" >> $GITHUB_OUTPUT
+          echo "BUILD_VERSION=all-build-${APP_VER}-$(date +%Y%m%d_%H%M%S)-${GITHUB_SHA:0:8}" >> $GITHUB_OUTPUT
+          echo "TIMESTAMP=$(date +"%Y-%m-%d %H:%M:%S")" >> $GITHUB_OUTPUT
+
+      - name: Download All Platform Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: buildall-artifacts-*
+          path: release-artifacts
+          merge-multiple: true
+
+      - name: List All Collected Artifacts
+        run: ls -lh release-artifacts
+
+      - name: Create Unified Draft Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.BUILD_VERSION }}
+          name: "Pyrolysis${{ steps.version.outputs.APP_VERSION }}-release"
+          body: |
+            ### 全平台构建信息
+            - **应用版本**: `${{ steps.version.outputs.APP_VERSION }}` (Build `${{ steps.version.outputs.APP_CODE }}`)
+            - **各端壳版本**:
+              - Android: `${{ steps.version.outputs.SHELL_ANDROID }}`
+              - Android F-Droid: `${{ steps.version.outputs.SHELL_FDROID }}`
+              - Web WasmJS: `${{ steps.version.outputs.SHELL_WASM }}`
+              - Desktop (JVM): `${{ steps.version.outputs.SHELL_JVM }}`
+            - **包含产物**:
+              - Android 标准版 (`Release / Debug APK` + `android-mapping.txt`)
+              - Android F-Droid 版 (`Release / Debug APK` + `fdroid-mapping.txt`)
+              - Web WasmJS 分发包 (`Pyrolysis${{ steps.version.outputs.APP_VERSION }}-wasm.zip`)
+              - Desktop Linux x64 (`.deb` / `.AppImage`)
+              - Desktop Linux ARM64 (`.deb` / `.AppImage`)
+              - Desktop Windows x64 (`.msi`)
+              - Desktop macOS ARM64 (`.dmg`)
+              - Desktop 跨平台独立运行包 (`Pyrolysis${{ steps.version.outputs.APP_VERSION }}-desktop-uberjar.jar`)
+            - **提交 SHA**: `${{ github.sha }}`
+            - **构建时间**: `${{ steps.version.outputs.TIMESTAMP }}`
+            ${{ github.event.inputs.release_note != '' && format('- **附加说明**: {0}', github.event.inputs.release_note) || '' }}
+
+            > **注意**: 本次发布由 `Build All Platforms CI` 手动触发生成，当前为草稿（Draft）状态，核对产物无误后即可正式发布。
+          draft: true
+          files: |
+            release-artifacts/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

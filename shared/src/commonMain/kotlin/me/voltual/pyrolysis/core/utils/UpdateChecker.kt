@@ -41,6 +41,17 @@ object UpdateChecker {
                 val lowerName = asset.name.lowercase()
                 lowerName.endsWith(".apk") && lowerName.contains("fdroid")
             }
+            PlatformType.JVM -> assets.filter { asset ->
+                val lowerName = asset.name.lowercase()
+                lowerName.endsWith(".dmg") ||
+                    lowerName.endsWith(".msi") ||
+                    lowerName.endsWith(".exe") ||
+                    lowerName.endsWith(".deb") ||
+                    lowerName.endsWith(".rpm") ||
+                    lowerName.endsWith(".appimage") ||
+                    lowerName.contains("desktop") ||
+                    lowerName.contains("jvm")
+            }
             PlatformType.WEB_WASM -> assets.filter { asset ->
                 asset.name.lowercase().endsWith("-wasm.zip")
             }
@@ -76,6 +87,8 @@ object UpdateChecker {
     /**
      * 检查更新
      * @param requireChannelAsset 为 true 时，只有当更新包列表中包含当前渠道产物才返回 Success
+     *                            （JVM 平台例外：因为安装包不在 Gitee 上，只要版本更新就直接返回 Success，
+     *                             由 UI 引导用户前往 GitHub Releases 下载）
      */
     fun checkForUpdates(
         requireChannelAsset: Boolean = false,
@@ -90,7 +103,12 @@ object UpdateChecker {
                         val currentVersion = BuildConfig.VERSION_NAME
                         val newVersion = update.tag_name.replace(Regex("[^\\d.]"), "")
                         if (isNewerVersion(newVersion, currentVersion)) {
-                            if (requireChannelAsset && !hasAssetForPlatform(update)) {
+                            val platformType = getPlatformType()
+                            // JVM 由于安装包体积原因无法放在 Gitee 上，只要版本更新即视为有更新，
+                            // 由 UpdateDialog 引导前往 GitHub Releases 下载
+                            val needAssetCheck =
+                                requireChannelAsset && platformType != PlatformType.JVM
+                            if (needAssetCheck && !hasAssetForPlatform(update, platformType)) {
                                 withContext(Dispatchers.Main) {
                                     onUpdateResult(UpdateCheckResult.NoUpdate("当前渠道暂无新版本"))
                                 }

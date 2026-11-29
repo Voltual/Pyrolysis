@@ -4,7 +4,8 @@ import me.voltual.pyrolysis.shared.BuildConfig
 
 enum class PlatformType(val id: String) {
     ANDROID("android"),
-    ANDROID_FDROID("android-fdroid"),
+    ANDROID_FDROID("android-fdroid"),    
+    JVM("desktop"),
     WEB_WASM("web-wasm");
 
     val isAndroid: Boolean
@@ -14,6 +15,7 @@ enum class PlatformType(val id: String) {
         get() = when (this) {
             ANDROID -> BuildConfig.SHELL_VERSION_ANDROID
             ANDROID_FDROID -> BuildConfig.SHELL_VERSION_FDROID
+            JVM -> BuildConfig.SHELL_VERSION_JVM
             WEB_WASM -> BuildConfig.SHELL_VERSION_WASM
         }
 
