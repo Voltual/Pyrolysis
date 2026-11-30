@@ -25,8 +25,8 @@ import androidx.compose.ui.unit.dp
 import me.voltual.pyrolysis.KtorClient
 import me.voltual.pyrolysis.core.ui.theme.BBQDropdownMenu
 import me.voltual.pyrolysis.AuthRepository
-import me.voltual.pyrolysis.core.ui.icons.drawable.IcMenuMessage // 导入消息图标
-import me.voltual.pyrolysis.core.ui.icons.drawable.KakaoPage // 导入跳页图标
+import me.voltual.pyrolysis.core.ui.icons.drawable.IcMenuMessage
+import me.voltual.pyrolysis.core.ui.icons.drawable.KakaoPage
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -113,6 +113,9 @@ fun BaseComposeListScreen(
                     }
                     if (currentRoute != "my_likes") {
                         DropdownMenuItem(text = { Text("我喜欢的") }, onClick = { menuExpanded = false; onNavigate("my_likes") })
+                    }
+                    if (currentRoute != "my_collections") {
+                        DropdownMenuItem(text = { Text("我收藏的") }, onClick = { menuExpanded = false; onNavigate("my_collections") })
                     }
                     
                     if (!currentRoute.startsWith("my_posts")) {

@@ -454,6 +454,10 @@ fun BBQNavDisplay(
                             MyLikesScreen(snackbarHostState = snackbarHostState)
                         }
 
+                        is MyCollections -> {
+                            MyCollectionsScreen(snackbarHostState = snackbarHostState)
+                        }
+
                         is HotPosts -> {
                             HotPostsScreen(snackbarHostState = snackbarHostState)
                         }

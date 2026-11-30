@@ -47,6 +47,7 @@ internal val config = SavedStateConfiguration {
             // --- 社区与帖子 ---
             subclass(Community::class, Community.serializer())
             subclass(MyLikes::class, MyLikes.serializer())
+            subclass(MyCollections::class, MyCollections.serializer())
             subclass(HotPosts::class, HotPosts.serializer())
             subclass(FollowingPosts::class, FollowingPosts.serializer())
             subclass(BrowseHistory::class, BrowseHistory.serializer())

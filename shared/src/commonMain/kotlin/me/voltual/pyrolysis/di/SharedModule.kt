@@ -96,6 +96,7 @@ val commonModule = module {
     viewModel { FollowingPostsViewModel(get()) } 
     viewModel { HotPostsViewModel() }
     viewModel { MyLikesViewModel(get()) } 
+    viewModel { MyCollectionsViewModel(get()) }
     viewModel { MyPostsViewModel(get()) }
     viewModel { MyCommentsViewModel(get()) }
     viewModel { MyReviewsViewModel(get()) }

@@ -12,6 +12,7 @@ package me.voltual.pyrolysis.ui.community
 sealed class ListScreen(val route: String) {
     object Community : ListScreen("community")
     object MyLikes : ListScreen("mylikes")
+    object MyCollections : ListScreen("mycollections")
     object HotPosts : ListScreen("hotposts")
     object FollowingPosts : ListScreen("followingposts")
     object BrowseHistory : ListScreen("browsehistory")

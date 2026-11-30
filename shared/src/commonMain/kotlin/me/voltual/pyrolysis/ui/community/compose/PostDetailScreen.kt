@@ -59,7 +59,7 @@ import io.ktor.http.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import me.voltual.pyrolysis.AuthRepository // 导入新 Repository
+import me.voltual.pyrolysis.AuthRepository
 import me.voltual.pyrolysis.KtorClient
 import me.voltual.pyrolysis.ui.*
 import me.voltual.pyrolysis.core.ui.animation.materialSharedAxisYIn
@@ -69,8 +69,8 @@ import me.voltual.pyrolysis.ui.community.PostDetailViewModel
 import me.voltual.pyrolysis.core.ui.components.LinkifyText
 import me.voltual.pyrolysis.core.ui.theme.*
 import me.voltual.pyrolysis.core.utils.cleanUrl
-import org.koin.compose.viewmodel.koinViewModel // Koin 支持
-import org.koin.compose.koinInject            // Koin 支持
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.compose.koinInject
 
 @Suppress("DEPRECATION")
 @Composable
@@ -82,7 +82,6 @@ fun PostDetailScreen(
     modifier: Modifier = Modifier
 ) {
     val navigator = LocalNavigator.current
-//    val context = LocalContext.current
     val clipboardManager = LocalClipboardManager.current
     
     // 注入 AuthRepository 用于后续判断
@@ -91,12 +90,14 @@ fun PostDetailScreen(
     val postDetail by viewModel.postDetail.collectAsState()
     val comments by viewModel.comments.collectAsState()
     val isLiked by viewModel.isLiked.collectAsState()
+    val isCollected by viewModel.isCollected.collectAsState()
     val likeCount by viewModel.likeCount.collectAsState()
     val commentCount by viewModel.commentCount.collectAsState()
     val showCommentDialog by viewModel.showCommentDialog.collectAsState()
     val showReplyDialog by viewModel.showReplyDialog.collectAsState()
     val currentReplyComment by viewModel.currentReplyComment.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
+    val statusMessage by viewModel.statusMessage.collectAsState()
     val isLoadingComments by viewModel.isLoadingComments.collectAsState()
     val hasMoreComments by viewModel.hasMoreComments.collectAsState()
 
@@ -135,6 +136,18 @@ fun PostDetailScreen(
             coroutineScope.launch {
                 internalSnackbarHostState.showSnackbar(errorMessage)
                 viewModel.clearErrorMessage()
+            }
+        }
+    }
+
+    LaunchedEffect(statusMessage) {
+        if (statusMessage.isNotEmpty()) {
+            coroutineScope.launch {
+                internalSnackbarHostState.showSnackbar(
+                    message = statusMessage,
+                    duration = SnackbarDuration.Short
+                )
+                viewModel.clearStatusMessage()
             }
         }
     }
@@ -280,7 +293,8 @@ fun PostDetailScreen(
                                     modifier = Modifier
                                         .padding(top = 16.dp)
                                         .fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
                                         text = "浏览: ${detail.view}",
@@ -300,6 +314,22 @@ fun PostDetailScreen(
                                         Text(
                                             text = "点赞: $likeCount",
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.clickable { viewModel.toggleCollection() }
+                                    ) {
+                                        Icon(
+                                            imageVector = if (isCollected) Icons.Filled.Star else Icons.Default.StarBorder,
+                                            contentDescription = "收藏",
+                                            tint = if (isCollected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        Spacer(Modifier.width(4.dp))
+                                        Text(
+                                            text = if (isCollected) "已收藏" else "收藏",
+                                            color = if (isCollected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
 
@@ -329,9 +359,8 @@ fun PostDetailScreen(
                     onReply = { viewModel.openReplyDialog(comment) },
                     onDelete = { viewModel.deleteComment(comment.id) },
                     clipboardManager = clipboardManager,
-//                    context = context,
                     snackbarHostState = internalSnackbarHostState,
-                    authRepository = authRepository // 传递注入的 Repository
+                    authRepository = authRepository
                 )
             }
 
@@ -369,36 +398,36 @@ fun PostDetailScreen(
         }
     }
 
-if (showShareDialog) {
-    val shareUrl = postDetail?.posturl?.takeIf { it.isNotEmpty() } 
-        ?: "https://api.smallfun.cn/post/${postDetail?.id}.html"  // 备用方案
-    
-    AlertDialog(
-        onDismissRequest = { showShareDialog = false },
-        title = { Text("分享帖子") },
-        shape = AppShapes.medium,
-        text = { Text("复制链接: $shareUrl") },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    clipboardManager.setText(AnnotatedString(shareUrl))
-                    coroutineScope.launch {
-                        internalSnackbarHostState.showSnackbar(
-                            message = "链接已复制",
-                            duration = SnackbarDuration.Short
-                        )
+    if (showShareDialog) {
+        val shareUrl = postDetail?.posturl?.takeIf { it.isNotEmpty() } 
+            ?: "https://api.smallfun.cn/post/${postDetail?.id}.html"
+        
+        AlertDialog(
+            onDismissRequest = { showShareDialog = false },
+            title = { Text("分享帖子") },
+            shape = AppShapes.medium,
+            text = { Text("复制链接: $shareUrl") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        clipboardManager.setText(AnnotatedString(shareUrl))
+                        coroutineScope.launch {
+                            internalSnackbarHostState.showSnackbar(
+                                message = "链接已复制",
+                                duration = SnackbarDuration.Short
+                            )
+                        }
+                        showShareDialog = false
                     }
-                    showShareDialog = false
+                ) {
+                    Text("复制链接")
                 }
-            ) {
-                Text("复制链接")
+            },
+            dismissButton = {
+                TextButton(onClick = { showShareDialog = false }) { Text("取消") }
             }
-        },
-        dismissButton = {
-            TextButton(onClick = { showShareDialog = false }) { Text("取消") }
-        }
-    )
-}
+        )
+    }
 
     if (showCommentDialog) {
         CommentDialog(
@@ -432,7 +461,7 @@ fun CommentDialog(
     hint: String,
     onDismiss: () -> Unit,
     onSubmit: (String, String?) -> Unit,
-    viewModel: PostDetailViewModel = koinViewModel() // 使用 Koin 注入
+    viewModel: PostDetailViewModel = koinViewModel()
 ) {
     var commentText by remember { mutableStateOf("") }
     var includeImage by remember { mutableStateOf(false) }
@@ -630,9 +659,8 @@ fun CommentItem(
     onReply: () -> Unit,
     onDelete: () -> Unit,
     clipboardManager: androidx.compose.ui.platform.ClipboardManager,
-//    context: Context,
     snackbarHostState: SnackbarHostState,
-    authRepository: AuthRepository // 接收注入的 Repository
+    authRepository: AuthRepository
 ) {
     val navigator = LocalNavigator.current
     val scope = rememberCoroutineScope()

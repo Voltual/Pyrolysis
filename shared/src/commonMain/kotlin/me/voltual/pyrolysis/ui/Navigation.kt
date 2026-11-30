@@ -41,6 +41,9 @@ data object Community : AppDestination
 data object MyLikes : AppDestination
 
 @Serializable
+data object MyCollections : AppDestination
+
+@Serializable
 data object HotPosts : AppDestination
 
 @Serializable

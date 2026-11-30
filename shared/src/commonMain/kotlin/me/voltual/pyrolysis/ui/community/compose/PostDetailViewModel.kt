@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.first
 class PostDetailViewModel(
     private val authRepository: AuthRepository,  
     private val browseHistoryRepository : BrowseHistoryRepository
-) : ViewModel() {  // 变为普通 ViewModel
+) : ViewModel() {
 
     private val _postDetail = MutableStateFlow<KtorClient.PostDetail?>(null)
     val postDetail: StateFlow<KtorClient.PostDetail?> = _postDetail.asStateFlow()
@@ -36,6 +36,9 @@ class PostDetailViewModel(
     private val _errorMessage = MutableStateFlow("")
     val errorMessage: StateFlow<String> = _errorMessage.asStateFlow()
 
+    private val _statusMessage = MutableStateFlow("")
+    val statusMessage: StateFlow<String> = _statusMessage.asStateFlow()
+
     private val _deleteSuccess = MutableStateFlow(false)
     val deleteSuccess: StateFlow<Boolean> = _deleteSuccess.asStateFlow()
 
@@ -44,6 +47,9 @@ class PostDetailViewModel(
 
     private val _isLiked = MutableStateFlow(false)
     val isLiked: StateFlow<Boolean> = _isLiked.asStateFlow()
+
+    private val _isCollected = MutableStateFlow(false)
+    val isCollected: StateFlow<Boolean> = _isCollected.asStateFlow()
 
     private val _likeCount = MutableStateFlow(0)
     val likeCount: StateFlow<Int> = _likeCount.asStateFlow()
@@ -104,6 +110,7 @@ class PostDetailViewModel(
                             )
 
                             _isLiked.value = it.is_thumbs == 1
+                            _isCollected.value = it.is_collection == 1
                             _likeCount.value = it.thumbs.toIntOrNull() ?: 0
                             _commentCount.value = it.comment.toIntOrNull() ?: 0
                         }
@@ -187,6 +194,10 @@ class PostDetailViewModel(
         _errorMessage.value = ""
     }
 
+    fun clearStatusMessage() {
+        _statusMessage.value = ""
+    }
+
     fun toggleLike() {
         viewModelScope.launch {
             val postId = postDetail.value?.id ?: return@launch
@@ -211,6 +222,42 @@ class PostDetailViewModel(
                             _likeCount.value - 1
                         } else {
                             _likeCount.value + 1
+                        }
+                    } else {
+                        _errorMessage.value = "操作失败: ${response.msg}"
+                    }
+                } else {
+                    val exceptionMessage = result.exceptionOrNull()?.message
+                    _errorMessage.value = "操作失败: ${exceptionMessage ?: "未知错误"}"
+                }
+            } catch (e: Exception) {
+                _errorMessage.value = "操作失败: ${e.message}"
+            }
+        }
+    }
+
+    fun toggleCollection() {
+        viewModelScope.launch {
+            val postId = postDetail.value?.id ?: return@launch
+            val isCurrentlyCollected = _isCollected.value
+
+            try {
+                val userCredentials = authRepository.credentials.first()
+                val token = userCredentials.token
+
+                val result = withContext(Dispatchers.Default) {
+                    KtorClient.ApiServiceImpl.collectionPost(
+                        token = token,
+                        postId = postId
+                    )
+                }
+
+                if (result.isSuccess) {
+                    val response = result.getOrThrow()
+                    if (response.code == 1) {
+                        _isCollected.value = !isCurrentlyCollected
+                        _statusMessage.value = response.msg.ifEmpty {
+                            if (!isCurrentlyCollected) "收藏成功" else "取消收藏成功"
                         }
                     } else {
                         _errorMessage.value = "操作失败: ${response.msg}"

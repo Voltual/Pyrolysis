@@ -77,6 +77,7 @@ fun MyPostsScreen(
                 route == "community" -> navigator.navigate(Community)
                 route == "hot_posts" -> navigator.navigate(HotPosts)
                 route == "following_posts" -> navigator.navigate(FollowingPosts)
+                route == "my_collections" -> navigator.navigate(MyCollections)
                 route == "my_likes" -> navigator.navigate(MyLikes)
                 route.startsWith("my_posts/") -> {
                     val parts = route.removePrefix("my_posts/").split("/")

@@ -93,30 +93,30 @@ object KtorClient {
     )
 
     @Serializable
-data class PostDetail(
-    val id: Long,
-    val title: String,
-    val content: String,
-    val userid: Long,
-    val create_time: String,
-    val update_time: String,
-    val username: String,
-    val nickname: String,
-    val usertx: String,
-    val hierarchy: String,
-    val section_name: String,
-    val sub_section_name: String,
-    val view: String,
-    val thumbs: String,
-    val comment: String,
-    val img_url: List<String>? = null,
-    val video_url: String? = null,
-    val ip_address: String,
-    val create_time_ago: String,
-    val is_thumbs: Int,
-    val is_collection: Int,
-    val posturl: String  // 新增字段
-)
+    data class PostDetail(
+        val id: Long,
+        val title: String,
+        val content: String,
+        val userid: Long,
+        val create_time: String,
+        val update_time: String,
+        val username: String,
+        val nickname: String,
+        val usertx: String,
+        val hierarchy: String,
+        val section_name: String,
+        val sub_section_name: String,
+        val view: String,
+        val thumbs: String,
+        val comment: String,
+        val img_url: List<String>? = null,
+        val video_url: String? = null,
+        val ip_address: String,
+        val create_time_ago: String,
+        val is_thumbs: Int,
+        val is_collection: Int,
+        val posturl: String
+    )
 
     @Serializable
     data class CommentListResponse(
@@ -584,10 +584,12 @@ data class PostDetail(
         suspend fun getMessageNotifications(appid: Int = 1, token: String, limit: Int, page: Int): Result<MessageNotificationResponse>
         suspend fun getBrowseHistory(appid: Int = 1, token: String, limit: Int = 10, page: Int): Result<BrowseHistoryResponse>
         suspend fun getLikesRecords(appid: Int = 1, token: String, limit: Int = 10, page: Int): Result<PostListResponse>
+        suspend fun getCollectionRecords(appid: Int = 1, token: String, limit: Int = 10, page: Int): Result<PostListResponse>
         suspend fun searchPosts(appid: Int = 1, query: String, limit: Int = 10, page: Int, userId: Long? = null): Result<PostListResponse>
         suspend fun getHotPostsList(appid: Int = 1, limit: Int, page: Int, sortOrder: String = "desc", sort: String = "score"): Result<PostListResponse>
         suspend fun getMyFollowingPosts(appid: Int = 1, token: String, limit: Int, page: Int): Result<PostListResponse>
         suspend fun likePost(appid: Int = 1, token: String, postId: Long): Result<BaseResponse>
+        suspend fun collectionPost(appid: Int = 1, token: String, postId: Long): Result<BaseResponse>
         suspend fun deletePost(appid: Int = 1, token: String, postId: Long): Result<BaseResponse>
         suspend fun getFanList(appid: Int = 1, token: String, limit: Int = 10, page: Int): Result<UserListResponse>
         suspend fun getFollowList(appid: Int = 1, token: String, limit: Int = 10, page: Int): Result<UserListResponse>
@@ -739,6 +741,14 @@ data class PostDetail(
                 append("page", page.toString())
             })
 
+        override suspend fun getCollectionRecords(appid: Int, token: String, limit: Int, page: Int): Result<PostListResponse> =
+            request("${API_PREFIX}get_collection_records", parameters = Parameters.build {
+                append("appid", appid.toString())
+                append("usertoken", token)
+                append("limit", limit.toString())
+                append("page", page.toString())
+            })
+
         override suspend fun searchPosts(appid: Int, query: String, limit: Int, page: Int, userId: Long?): Result<PostListResponse> =
             request("${API_PREFIX}get_posts_list", parameters = Parameters.build {
                 append("appid", appid.toString())
@@ -767,6 +777,13 @@ data class PostDetail(
 
         override suspend fun likePost(appid: Int, token: String, postId: Long): Result<BaseResponse> =
             request("${API_PREFIX}like_posts", parameters = Parameters.build {
+                append("appid", appid.toString())
+                append("usertoken", token)
+                append("postid", postId.toString())
+            })
+
+        override suspend fun collectionPost(appid: Int, token: String, postId: Long): Result<BaseResponse> =
+            request("${API_PREFIX}collection_posts", parameters = Parameters.build {
                 append("appid", appid.toString())
                 append("usertoken", token)
                 append("postid", postId.toString())
