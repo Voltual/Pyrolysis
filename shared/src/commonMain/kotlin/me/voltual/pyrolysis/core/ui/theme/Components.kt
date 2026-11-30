@@ -414,7 +414,7 @@ fun AppStoreDropdownMenu(
     onStoreChange: (AppStore) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    label: String = "选择商店",
+    label: String = "选择平台",
     appStores: List<AppStore> = AppStore.entries
 ) {
     var expanded by remember { mutableStateOf(false) }

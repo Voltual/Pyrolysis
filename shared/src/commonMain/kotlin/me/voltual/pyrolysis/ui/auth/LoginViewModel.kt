@@ -11,6 +11,7 @@ package me.voltual.pyrolysis.ui.auth
 import androidx.lifecycle.*
 import me.voltual.pyrolysis.AppStore
 import me.voltual.pyrolysis.AuthRepository
+import me.voltual.pyrolysis.ApiUrlProvider
 import me.voltual.pyrolysis.KtorClient
 import me.voltual.pyrolysis.LanzouClient
 import kotlin.time.Clock
@@ -262,9 +263,10 @@ class LoginViewModel(
     }
 
     fun loadVerificationCode() {
-        val timestamp = Clock.System.now().toEpochMilliseconds()
-        _verificationCodeUrl.value = "http://apk.xiaoqu.online/api/get_image_verification_code?appid=1&type=2&t=$timestamp"
-    }
+    val timestamp = Clock.System.now().toEpochMilliseconds()
+    val base = ApiUrlProvider.apiBaseUrl.removeSuffix("/")
+    _verificationCodeUrl.value = "$base/api/get_image_verification_code?appid=1&type=2&t=$timestamp"
+}
 
     private suspend fun saveCredentialsAndNotifySuccess(usertoken: String, userId: Long) {
         authRepository.saveCredentials(
