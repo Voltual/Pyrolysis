@@ -84,6 +84,7 @@ internal val config = SavedStateConfiguration {
             subclass(PaymentCenterAdvanced::class, PaymentCenterAdvanced.serializer())
             subclass(PaymentForApp::class, PaymentForApp.serializer())
             subclass(PaymentForPost::class, PaymentForPost.serializer())
+            subclass(PaymentForComment::class, PaymentForComment.serializer())
             
             // --- 其他 ---
             subclass(RankingList::class, RankingList.serializer())

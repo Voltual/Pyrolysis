@@ -431,6 +431,23 @@ fun BBQNavDisplay(
                             )
                         }
 
+                        is PaymentForComment -> {
+                            val viewModel: PaymentViewModel = koinViewModel()
+                            viewModel.setPaymentInfo(
+                                type = PaymentType.COMMENT_REWARD,
+                                commentId = key.commentId,
+                                previewContent = key.commentContent,
+                                authorName = key.authorName,
+                                authorAvatar = key.authorAvatar,
+                                postTime = key.commentTime,
+                                locked = false
+                            )
+                            PaymentCenterScreen(
+                                viewModel = viewModel,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
+
                         is UpdateSettings -> {
                             val viewModel: UpdateSettingsViewModel = koinViewModel()
                             UpdateSettingsScreen(

@@ -291,12 +291,62 @@ fun PaymentContent(
                                     }
                                 }
                             }
+                            PaymentType.COMMENT_REWARD -> {
+                                Column(
+                                    modifier = Modifier.padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                                ) {
+                                    Text(
+                                        "打赏评论 #${paymentInfo.commentId}",
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+
+                                    Text(
+                                        text = paymentInfo.previewContent,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        maxLines = 4,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        AsyncImage(
+                                            model = paymentInfo.authorAvatar,
+                                            contentDescription = "评论者头像",
+                                            modifier = Modifier
+                                                .size(36.dp)
+                                                .clip(CircleShape),
+                                            contentScale = ContentScale.Crop
+                                        )
+
+                                        Spacer(Modifier.width(12.dp))
+
+                                        Column {
+                                            Text(
+                                                paymentInfo.authorName,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                fontWeight = FontWeight.Medium
+                                            )
+                                            Text(
+                                                "发表于 ${paymentInfo.postTime}",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
             }
             
-            if (paymentInfo?.type == PaymentType.POST_REWARD) {
+            if (paymentInfo?.type == PaymentType.POST_REWARD || paymentInfo?.type == PaymentType.COMMENT_REWARD) {
                 BBQCard(
                     modifier = Modifier.fillMaxWidth(),
                     shape = AppShapes.medium
@@ -421,6 +471,9 @@ fun PaymentContent(
 
                                     paymentInfo?.type == PaymentType.POST_REWARD ->
                                         "打赏 $payAmount 硬币"
+
+                                    paymentInfo?.type == PaymentType.COMMENT_REWARD ->
+                                        "打赏评论 $payAmount 硬币"
 
                                     else -> "确认支付 $payAmount 硬币"
                                 },

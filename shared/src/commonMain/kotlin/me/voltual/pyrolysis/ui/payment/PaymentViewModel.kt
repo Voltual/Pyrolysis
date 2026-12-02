@@ -84,6 +84,7 @@ class PaymentViewModel(
         price: Int = 0,
         postId: Long = 0L,
         postTitle: String = "",
+        commentId: Long = 0L,
         locked: Boolean = true,
         iconUrl: String = "",
         previewContent: String = "",
@@ -99,6 +100,7 @@ class PaymentViewModel(
             price = price,
             postId = postId,
             postTitle = postTitle,
+            commentId = commentId,
             locked = locked,
             iconUrl = iconUrl,
             previewContent = previewContent,
@@ -212,6 +214,9 @@ class PaymentViewModel(
                         _errorMessage.value = "帖子验证失败: ${error.message}"
                     }
                 }
+                PaymentType.COMMENT_REWARD -> {
+                    _verificationResult.value = "验证成功: 评论 #${info.commentId}"
+                }
             }
         }
     }
@@ -256,6 +261,12 @@ class PaymentViewModel(
                         postId = info.postId,
                         money = amount,
                         payment = 0
+                    )
+                    PaymentType.COMMENT_REWARD -> KtorClient.ApiServiceImpl.rewardComment(
+                        token = credentials.token,
+                        commentId = info.commentId,
+                        money = amount,
+                        type = 1
                     )
                 }
             }

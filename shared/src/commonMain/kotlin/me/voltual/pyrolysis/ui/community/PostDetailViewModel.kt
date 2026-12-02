@@ -186,6 +186,8 @@ class PostDetailViewModel(
 
     fun refreshComments(postId: Long) {
         _currentCommentPage.value = 1
+        _totalCommentPages.value = 1
+        _hasMoreComments.value = true
         _comments.value = emptyList()
         loadComments(postId, 1)
     }
@@ -376,7 +378,7 @@ class PostDetailViewModel(
                 if (result.isSuccess) {
                     val response = result.getOrThrow()
                     if (response.code == 1) {
-                        postDetail.value?.id?.let { loadComments(it) }
+                        postDetail.value?.id?.let { refreshComments(it) }
                         _commentCount.value = maxOf(0, _commentCount.value - 1)
                     } else {
                         _errorMessage.value = "删除失败: ${response.msg}"

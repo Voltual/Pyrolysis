@@ -5,13 +5,14 @@
 // 有关更多细节，请参阅 GNU 通用公共许可证。
 //
 // 你应该已经收到了一份 GNU 通用公共许可证的副本
-// 如果没有，请查阅 <http://www.gnu.org/licenses/>。
+// 如果没有，请查阅 <http://www.gnu.org/licenses/>.
 package me.voltual.pyrolysis.ui.payment
 
 // 支付类型枚举
 enum class PaymentType {
     APP_PURCHASE,
-    POST_REWARD
+    POST_REWARD,
+    COMMENT_REWARD
 }
 
 // 支付状态枚举
@@ -32,6 +33,7 @@ data class PaymentInfo(
     val price: Int = 0,
     val postId: Long = 0L,
     val postTitle: String = "",
+    val commentId: Long = 0L,
     val locked: Boolean = true,
     val iconUrl: String = "",
     val previewContent: String = "",

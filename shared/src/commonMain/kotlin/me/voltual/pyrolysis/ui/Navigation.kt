@@ -175,6 +175,15 @@ data class PaymentForPost(
     val postTime: String
 ) : AppDestination
 
+@Serializable
+data class PaymentForComment(
+    val commentId: Long,
+    val commentContent: String,
+    val authorName: String,
+    val authorAvatar: String,
+    val commentTime: String
+) : AppDestination
+
 // --- 其他 ---
 @Serializable
 data object RankingList : AppDestination

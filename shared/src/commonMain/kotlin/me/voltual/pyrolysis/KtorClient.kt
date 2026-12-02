@@ -134,6 +134,16 @@ object KtorClient {
     )
 
     @Serializable
+    data class RewardUser(
+        val amount: Int = 0,
+        val payment: Int = 0,
+        val id: Long = 0L,
+        val username: String = "",
+        val nickname: String = "",
+        val usertx: String = ""
+    )
+
+    @Serializable
     data class Comment(
         val id: Long,
         val content: String,
@@ -147,6 +157,8 @@ object KtorClient {
         val parentnickname: String? = null,
         val parentcontent: String? = null,
         val image_path: List<String>? = null,
+        val reward: Int = 0,
+        val reward_user_list: List<RewardUser> = emptyList(),
         val sub_comments_count: Int
     )
 
@@ -598,6 +610,7 @@ object KtorClient {
         suspend fun getUserBilling(appid: Int = 1, token: String, limit: Int, page: Int): Result<BillingResponse>
         suspend fun payForApp(appid: Int = 1, token: String, appsId: Long, appsVersionId: Long, money: Int, type: Int = 0): Result<BaseResponse>
         suspend fun rewardPost(appid: Int = 1, token: String, postId: Long, money: Int, payment: Int = 0): Result<BaseResponse>
+        suspend fun rewardComment(appid: Int = 1, token: String, commentId: Long, money: Int, type: Int = 1): Result<BaseResponse>
         suspend fun postAppComment(appid: Int = 1, token: String, content: String, appsId: Long, appsVersionId: Long, parentId: Long? = null, imageUrl: String? = null): Result<BaseResponse>
         suspend fun deleteAppComment(appid: Int = 1, token: String, commentId: Long): Result<BaseResponse>
         suspend fun userSignIn(appid: Int = 1, token: String): Result<BaseResponse>
@@ -851,6 +864,15 @@ object KtorClient {
                 append("postid", postId.toString())
                 append("money", money.toString())
                 append("payment", payment.toString())
+            })
+
+        override suspend fun rewardComment(appid: Int, token: String, commentId: Long, money: Int, type: Int): Result<BaseResponse> =
+            request("${API_PREFIX}rewarding_comments", parameters = Parameters.build {
+                append("appid", appid.toString())
+                append("usertoken", token)
+                append("commentid", commentId.toString())
+                append("money", money.toString())
+                append("type", type.toString())
             })
 
         override suspend fun postAppComment(appid: Int, token: String, content: String, appsId: Long, appsVersionId: Long, parentId: Long?, imageUrl: String?): Result<BaseResponse> =

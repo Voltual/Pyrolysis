@@ -61,6 +61,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.voltual.pyrolysis.AuthRepository
 import me.voltual.pyrolysis.KtorClient
+import me.voltual.pyrolysis.core.ui.icons.MDI
+import me.voltual.pyrolysis.core.ui.icons.mdi.HandCoin
+import me.voltual.pyrolysis.core.ui.icons.mdi.HandCoinOutline
 import me.voltual.pyrolysis.ui.*
 import me.voltual.pyrolysis.core.ui.animation.materialSharedAxisYIn
 import me.voltual.pyrolysis.core.ui.animation.materialSharedAxisYOut
@@ -154,7 +157,7 @@ fun PostDetailScreen(
 
     LaunchedEffect(postId) {
         viewModel.loadPostDetail(postId)
-        viewModel.loadComments(postId)
+        viewModel.refreshComments(postId)
     }
 
     val slideDistance = rememberSlideDistance()
@@ -356,6 +359,17 @@ fun PostDetailScreen(
             itemsIndexed(comments) { _, comment ->
                 CommentItem(
                     comment = comment,
+                    onReward = {
+                        navigator.navigate(
+                            PaymentForComment(
+                                commentId = comment.id,
+                                commentContent = comment.content,
+                                authorName = comment.nickname.ifEmpty { comment.username },
+                                authorAvatar = comment.usertx,
+                                commentTime = comment.time
+                            )
+                        )
+                    },
                     onReply = { viewModel.openReplyDialog(comment) },
                     onDelete = { viewModel.deleteComment(comment.id) },
                     clipboardManager = clipboardManager,
@@ -656,6 +670,7 @@ fun CommentDialog(
 @Composable
 fun CommentItem(
     comment: KtorClient.Comment,
+    onReward: () -> Unit,
     onReply: () -> Unit,
     onDelete: () -> Unit,
     clipboardManager: androidx.compose.ui.platform.ClipboardManager,
@@ -668,6 +683,9 @@ fun CommentItem(
     
     // 使用 authRepository 获取当前用户 ID
     val currentUserId by authRepository.userId.collectAsState(initial = null)
+    val hasRewarded = remember(comment.reward_user_list, currentUserId) {
+        currentUserId != null && comment.reward_user_list.any { it.id == currentUserId }
+    }
 
     if (showDeleteDialog) {
         AlertDialog(
@@ -773,8 +791,34 @@ fun CommentItem(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp),
-                horizontalArrangement = Arrangement.End
+                verticalAlignment = Alignment.CenterVertically
             ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(onClick = onReward)
+                        .padding(horizontal = 6.dp, vertical = 4.dp)
+                ) {
+                    Icon(
+                        imageVector = if (hasRewarded) MDI.HandCoin else MDI.HandCoinOutline,
+                        contentDescription = "打赏评论",
+                        tint = if (hasRewarded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    if (comment.reward > 0) {
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            text = "${comment.reward}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (hasRewarded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontWeight = if (hasRewarded) FontWeight.Bold else FontWeight.Normal
+                        )
+                    }
+                }
+
+                Spacer(Modifier.weight(1f))
+
                 TextButton(onClick = onReply) { Text("回复") }
                 if (comment.userid == currentUserId) {
                     Spacer(Modifier.width(8.dp))
