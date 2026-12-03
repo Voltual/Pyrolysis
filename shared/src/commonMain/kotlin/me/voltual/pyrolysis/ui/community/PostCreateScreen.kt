@@ -41,7 +41,8 @@ val SUBSECTIONS = listOf(
     Subsection(10, "许愿求助"),
     Subsection(11, "分享生活"),
     Subsection(13, "校园生活"),
-    Subsection(14, "学习园地")
+    Subsection(14, "学习园地"),
+    Subsection(21, "退币申请")
 )
 
 data class RefundReason(val name: String)
